@@ -74,7 +74,10 @@ jobs:
           test -f build/HKPS2.ELF
           sudo chown -R "$USER":"$USER" build
           sh tools/make_iso.sh build/HKPS2.ELF
-          (cd build && sha256sum HKPS2.ELF HKPS2.iso > SHA256SUMS.txt)
+          mkdir -p build/OPL_APPS/HKPS2
+          cp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
+          printf 'title=HKPS2 Prototype\\nboot=HKPS2.ELF\\n' > build/OPL_APPS/HKPS2/title.cfg
+          (cd build && sha256sum HKPS2.ELF HKPS2.iso OPL_APPS/HKPS2/HKPS2.ELF OPL_APPS/HKPS2/title.cfg > SHA256SUMS.txt)
 
       - name: Upload ELF, ISO and map
         uses: actions/upload-artifact@v4
@@ -86,4 +89,5 @@ jobs:
             build/HKPS2.map
             build/HKPS2-size.txt
             build/SHA256SUMS.txt
+            build/OPL_APPS/
           if-no-files-found: error
