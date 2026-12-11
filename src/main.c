@@ -9,6 +9,7 @@
 
 #include "game.h"
 #include "renderer.h"
+#include "ps2_startup.h"
 
 static unsigned char pad_buffer[256]
     __attribute__((aligned(64)));
@@ -74,11 +75,10 @@ int main(int argc, char *argv[])
     (void)argv;
 
     /*
-     * Initialize the RPC layer before gsKit_init_global(): gsKit queries
-     * the console OSD/video configuration through IOP RPC. SifInitRpc()
-     * initializes RPC only; it does not reboot or reset the IOP.
+     * Normalize the IOP to the standard ROM module configuration and
+     * reconnect RPC before gsKit queries the console's video configuration.
      */
-    SifInitRpc(0);
+    hkps2_prepare_iop();
 
     gs = gsKit_init_global();
     if (gs == NULL)

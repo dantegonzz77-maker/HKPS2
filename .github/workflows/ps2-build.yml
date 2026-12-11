@@ -22,6 +22,9 @@ jobs:
       - name: Check shell script syntax
         run: sh -n tools/make_iso.sh tools/build_ps2_docker.sh tools/ee_size_report.sh
 
+      - name: Check PS2 IOP/RPC startup order
+        run: python3 tools/check_startup.py
+
       - name: Check ISO verifier syntax
         run: python3 -m py_compile tools/verify_iso.py
 
