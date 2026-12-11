@@ -122,8 +122,9 @@ int main(int argc, char *argv[])
         game_update(&game, &input);
         game_render(gs, &game);
 
-        gsKit_queue_exec(gs);
+        /* gsKit's one-shot examples wait for the display flip before submitting the next queue. */
         gsKit_sync_flip(gs);
+        gsKit_queue_exec(gs);
     }
 
     return 0;
