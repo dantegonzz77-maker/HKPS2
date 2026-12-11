@@ -20,6 +20,8 @@
 - Inicialización de campos reservados.
 - Aterrizaje en plataformas y recarga del doble salto.
 - Dash simultáneo con izquierda/derecha.
+- Ruta completa de doble salto hasta la reliquia Focus.
+- Patrullas enemigas dentro de límites y transición de regreso por la salida izquierda.
 - Límites de patrulla de enemigos en las ocho habitaciones.
 - Transición de regreso al cruzar la salida izquierda.
 
