@@ -7,7 +7,7 @@ This repository currently contains an original metroidvania prototype for PS2, n
 1. Install Docker Desktop (Windows/macOS) or Docker Engine (Linux).
 2. Open a terminal in the project folder.
 3. Run `make test` to test the gameplay logic on the host.
-4. Run `tools/build_ps2_docker.sh`.
+4. Run `sh tools/build_ps2_docker.sh`.
 5. If the toolchain container builds the ELF successfully, the script creates `build/HKPS2.iso` when `xorriso`, `genisoimage`, or `mkisofs` is installed on the host.
 
 The script uses the official `ps2dev/ps2dev:latest` development image. The PS2DEV project documents this image as its development container. If the container or toolchain layout has changed, the script stops with a clear error rather than creating a fake ELF.
