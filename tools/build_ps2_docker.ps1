@@ -18,7 +18,7 @@ make clean
 make -j2 all
 sh tools/ee_size_report.sh build/HKPS2.ELF
 '@
-& docker run --rm -v "${Root}:/work" -w /work $Image bash -lc $BuildCommand
+& docker run --rm -v "${Root}:/work" -w /work $Image sh -c $BuildCommand
 if ($LASTEXITCODE -ne 0) { throw 'PS2 build failed. See the compiler output above.' }
 
 Write-Host 'PS2 ELF built at build/HKPS2.ELF.'
