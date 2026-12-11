@@ -21,7 +21,12 @@ int main(void)
     assert(sizeof(GameState) < 4096u);
     assert(sizeof(game_rooms) < 64u * 1024u);
 
+    /* game_init must clear reserved state as well as active gameplay fields. */
+    { unsigned char *bytes = (unsigned char *)&game; size_t n;
+      for (n = 0; n < sizeof(game); ++n) bytes[n] = 0xA5u; }
     game_init(&game);
+    assert(game.reserved_abilities[0] == 0 && game.reserved_abilities[1] == 0 && game.reserved_abilities[2] == 0);
+    assert(game.reserved_state[0] == 0 && game.reserved_state[1] == 0 && game.reserved_state[2] == 0);
     assert(game.player_hp == 5);
     assert(game.enemies[0].hp == 4);
     assert(game.grounded == 1);
@@ -195,6 +200,19 @@ int main(void)
     game.velocity_y = 1.0f;
     game_update(&game, &(GameInput){0, 0, 1, 0, 0, 0, 0, 0});
     assert(game.jumps_used == 2);
+
+    /* Falling onto a platform lands on its top surface and recharges jumps. */
+    game_init(&game);
+    game.player_x = 330.0f;
+    game.player_y = 270.0f;
+    game.velocity_y = 4.0f;
+    game.grounded = 0;
+    game.enemies[0].x = 550.0f;
+    input = no_input();
+    game_update(&game, &input);
+    assert(game.grounded == 1);
+    assert(game.player_y == 274.0f);
+    assert(game.velocity_y == 0.0f);
 
     /* Landing on the floor or a platform recharges the double jump. */
     game_init(&game);
