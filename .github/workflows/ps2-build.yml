@@ -23,6 +23,9 @@ jobs:
       - name: Check shell script syntax
         run: sh -n tools/make_iso.sh tools/build_ps2_docker.sh tools/ee_size_report.sh
 
+      - name: Check ISO verifier syntax
+        run: python3 -m py_compile tools/verify_iso.py
+
       - name: Check PowerShell helper syntax
         shell: pwsh
         run: |
@@ -80,6 +83,7 @@ jobs:
           cmp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
           grep -Fxq 'title=HKPS2 Prototype' build/OPL_APPS/HKPS2/title.cfg
           grep -Fxq 'boot=HKPS2.ELF' build/OPL_APPS/HKPS2/title.cfg
+          python3 tools/verify_iso.py build/HKPS2.iso | tee build/ISO-VERIFY.txt
           (cd build && sha256sum HKPS2.ELF HKPS2.iso OPL_APPS/HKPS2/HKPS2.ELF OPL_APPS/HKPS2/title.cfg > SHA256SUMS.txt)
 
       - name: Upload ELF, ISO and map
@@ -92,5 +96,6 @@ jobs:
             build/HKPS2.map
             build/HKPS2-size.txt
             build/SHA256SUMS.txt
+            build/ISO-VERIFY.txt
             build/OPL_APPS/
           if-no-files-found: error
