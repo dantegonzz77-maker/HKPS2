@@ -7,7 +7,6 @@
 
 #include <stdint.h>
 
-#include "ps2_startup.h"
 #include "game.h"
 #include "renderer.h"
 
@@ -29,7 +28,6 @@ static GameInput poll_game_input(void)
 
     state = padGetState(0, 0);
 
-    /* Only consume a complete, stable controller report. */
     if (state != PAD_STATE_STABLE) {
         previous_buttons = 0;
         return input;
@@ -40,7 +38,6 @@ static GameInput poll_game_input(void)
         return input;
     }
 
-    /* PS2 libpad reports a pressed button as a cleared bit. */
     held = (uint16_t)(~buttons.btns);
 
     input.left = (held & PAD_LEFT) != 0;
@@ -76,10 +73,12 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
 
-    /* Start from the standard ROM IOP state left by a standalone launch. */
-    hkps2_prepare_iop();
-
-    /* Initialize video first so a missing controller cannot prevent output. */
+    /*
+     * Do not reboot the IOP here. gsKit_init_global() queries the console's
+     * OSD configuration, and resetting the IOP before that query can leave
+     * its RPC service unavailable on some launch paths (including emulators
+     * and OPL). Video startup must not depend on controller modules.
+     */
     gs = gsKit_init_global();
     if (gs == NULL)
         return 1;
@@ -106,7 +105,8 @@ int main(int argc, char *argv[])
 
     game_init(&game);
 
-    /* Load pad support after video is live; failure must not block rendering. */
+    /* Initialize EE-side RPC without resetting the IOP or video subsystem. */
+    SifInitRpc(0);
     if (SifLoadModule("rom0:SIO2MAN", 0, NULL) >= 0 &&
         SifLoadModule("rom0:PADMAN", 0, NULL) >= 0 &&
         padInit(0) == 1) {
@@ -122,8 +122,6 @@ int main(int argc, char *argv[])
         game_update(&game, &input);
         game_render(gs, &game);
 
-        /* Match the gsKit one-shot example frame lifecycle. */
-        /* Submit this frame to the GS before waiting for the display flip. */
         gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
     }
