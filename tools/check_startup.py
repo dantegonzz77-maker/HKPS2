@@ -29,7 +29,7 @@ require(rpc_at > video_setup_at >= 0 and pad_load_at > rpc_at,
         "game must initialize RPC only after graphics, immediately before pad modules")
 require("SifInitRpc(0);" not in diagnostic,
         "graphics-only diagnostic must not initialize RPC")
-require(diagnostic.count("gsKit_prim_sprite(") == 3,
-        "diagnostic must retain its three color bars")
+require("gsKit_clear(gs," in diagnostic and "gsKit_prim_sprite(" not in diagnostic,
+        "diagnostic must isolate framebuffer clear/flip without sprite drawing")
 
 print("Historical graphics-first startup sequence: PASS")
