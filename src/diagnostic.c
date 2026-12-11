@@ -1,3 +1,4 @@
+#include <sifrpc.h>
 #include <gsKit.h>
 #include <dmaKit.h>
 
@@ -9,9 +10,11 @@ int main(int argc, char *argv[])
     (void)argv;
 
     /*
-     * This is intentionally a graphics-only boot test. Do not reset the IOP:
-     * the test must isolate GS/DMA initialization from OSD and pad services.
+     * Match gsKit's required startup: initialize RPC before querying the
+     * console OSD/video configuration. SifInitRpc() does not reset the IOP.
      */
+    SifInitRpc(0);
+
     gs = gsKit_init_global();
     if (gs == 0)
         return 1;
