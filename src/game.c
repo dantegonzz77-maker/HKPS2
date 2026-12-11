@@ -2,6 +2,7 @@
 #include "memory_budget.h"
 
 #include <stddef.h>
+#include <string.h>
 
 typedef char hk_game_state_must_fit_reserved_budget[
     (sizeof(GameState) <= HK_BUDGET_GAME_STATE) ? 1 : -1];
@@ -97,6 +98,8 @@ void game_init(GameState *game)
 {
     int i;
     if (!game) return;
+    /* Initialize every byte, including reserved fields and structure padding. */
+    memset(game, 0, sizeof(*game));
     game->player_x = 84.0f;
     game->player_y = FLOOR_Y - PLAYER_H;
     game->velocity_x = 0.0f;
