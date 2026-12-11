@@ -1,7 +1,7 @@
 
 #include "renderer.h"
 
-#define C(r, g, b) GS_SETREG_RGBAQ((r), (g), (b), 0x00, 0x00)
+#define C(r, g, b) GS_SETREG_RGBAQ((r), (g), (b), 0x80, 0x00)
 
 static void quad(GSGLOBAL *gs, float x, float y, float w, float h, u64 color);
 
