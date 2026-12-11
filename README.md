@@ -116,9 +116,9 @@ See [PS2_BUILD_GUIDE.md](PS2_BUILD_GUIDE.md) for the Docker and GitHub Actions b
 
 - `tools/build_ps2_docker.sh` — Linux/macOS shell build via the official PS2DEV container.
 - `tools/build_ps2_docker.ps1` — Windows PowerShell helper for Docker Desktop.
-- `.github/workflows/ps2-build.yml` — build workflow that can create an ELF and ISO artifact when run in GitHub Actions.
+- `.github/workflows/ps2-build.yml` — GitHub Actions workflow that builds the PS2 ELF and OPL ISO, reports static ELF size and publishes checksums.
 - `tools/make_iso.sh` — accepts xorriso/genisoimage/mkisofs and validates the ELF header before ISO creation.
 - `make test-sanitize` — host-side AddressSanitizer/UndefinedBehaviorSanitizer test.
 - `make ee-memory-report` — reports static ELF sections when a PS2 cross-size tool is available.
 
-The automation runs in GitHub Actions using the PS2DEV container. A successful CI run confirms that an ELF and ISO were generated, but real-console compatibility remains unverified until tested on hardware.
+The automation runs in GitHub Actions using the PS2DEV container. Its artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, a static ELF size report and SHA-256 checksums. A successful CI run confirms compilation and packaging, but real-console compatibility remains unverified until tested on hardware.
