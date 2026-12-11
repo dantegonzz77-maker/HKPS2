@@ -281,7 +281,12 @@ static void draw_room_backdrop(GSGLOBAL *gs, const GameRoomDefinition *room,
 
 void game_render(GSGLOBAL *gs, const GameState *game)
 {
-    const GameRoomDefinition *room = &game_rooms[game->room_index];
+    const GameRoomDefinition *room;
+
+    /* Keep a bad state from indexing outside the static room table. */
+    if (gs == NULL || game == NULL) return;
+    if (game->room_index < 0 || game->room_index >= GAME_ROOM_COUNT) return;
+    room = &game_rooms[game->room_index];
     float scale_x = sx(gs), scale_y = sy(gs);
     u64 floor = C(54, 67, 75);
     u64 line = C(111, 130, 132);
