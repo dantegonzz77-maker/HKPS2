@@ -1,5 +1,3 @@
-#include <sifrpc.h>
-#include "ps2_startup.h"
 #include <gsKit.h>
 #include <dmaKit.h>
 
@@ -10,10 +8,10 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
 
-    /* Keep the same low-level graphics startup as the game, but do not
-       initialize the game state, renderer, or controller. */
-    hkps2_prepare_iop();
-
+    /*
+     * This is intentionally a graphics-only boot test. Do not reset the IOP:
+     * the test must isolate GS/DMA initialization from OSD and pad services.
+     */
     gs = gsKit_init_global();
     if (gs == 0)
         return 1;
@@ -41,8 +39,6 @@ int main(int argc, char *argv[])
     for (;;) {
         gsKit_clear(gs, GS_SETREG_RGBAQ(8, 14, 24, 0x80, 0));
 
-        /* Three large, unmistakable color blocks: the test passes only
-           if the PS2 remains in this loop and keeps presenting frames. */
         gsKit_prim_sprite(gs, 72.0f, 96.0f, 216.0f, 352.0f, 1,
                           GS_SETREG_RGBAQ(220, 55, 65, 0x80, 0));
         gsKit_prim_sprite(gs, 248.0f, 96.0f, 392.0f, 352.0f, 1,
@@ -50,7 +46,6 @@ int main(int argc, char *argv[])
         gsKit_prim_sprite(gs, 424.0f, 96.0f, 568.0f, 352.0f, 1,
                           GS_SETREG_RGBAQ(75, 125, 225, 0x80, 0));
 
-        /* Submit this frame to the GS before waiting for the display flip. */
         gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
     }
