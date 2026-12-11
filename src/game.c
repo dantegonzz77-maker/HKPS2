@@ -143,7 +143,10 @@ void game_update(GameState *game, const GameInput *input)
     int is_dashing = 0;
     int i;
 
-    if (!game || !input || game->game_complete) return;
+    if (!game || !input) return;
+    /* Reject corrupt room indices before indexing any per-room array. */
+    if (game->room_index < 0 || game->room_index >= GAME_ROOM_COUNT) return;
+    if (game->game_complete) return;
     if (input->pause_pressed) game->paused = !game->paused;
     if (input->map_pressed && !game->paused) game->map_visible = !game->map_visible;
     if (game->paused || game->map_visible) return;
@@ -203,7 +206,9 @@ void game_update(GameState *game, const GameInput *input)
         game->slash_frames = 9;
         game->slash_cooldown = 17;
         enemy = active_enemy(game);
-        if (enemy->hp > 0) {
+        if (enemy->hp > 0 &&
+            game->player_y + PLAYER_H > (room->is_boss ? 315.0f : 369.0f) &&
+            game->player_y < (room->is_boss ? 397.0f : 410.0f)) {
             distance = enemy->x - (game->player_x + PLAYER_W * 0.5f);
             if ((game->player_facing > 0 && distance >= 0.0f && distance < reach) ||
                 (game->player_facing < 0 && distance <= 0.0f && distance > -reach)) {
@@ -242,7 +247,7 @@ void game_update(GameState *game, const GameInput *input)
     }
 
     /* Spikes are sparse, fixed geometry; their cooldown shares the damage limiter. */
-    if (room->hazard_width > 0.0f && game->grounded &&
+    if (room->hazard_width > 0.0f && game->grounded && !is_dashing &&
         game->player_x + PLAYER_W > room->hazard_x &&
         game->player_x < room->hazard_x + room->hazard_width) {
         damage_player(game);
@@ -284,8 +289,22 @@ void game_update(GameState *game, const GameInput *input)
             enemy->x = room->enemy_max;
             enemy->direction = -1;
         }
-        distance = enemy->x - (game->player_x + PLAYER_W * 0.5f);
-        if (distance > -31.0f && distance < 31.0f && !is_dashing)
-            damage_player(game);
+        /*
+         * Use the visible enemy bounds on both axes. The old X-only test
+         * could hurt the player while safely jumping far above an enemy.
+         */
+        {
+            float enemy_left = enemy->x - (room->is_boss ? 30.0f : 13.0f);
+            float enemy_right = enemy->x + (room->is_boss ? 34.0f : 16.0f);
+            float enemy_top = room->is_boss ? 315.0f : 369.0f;
+            float enemy_bottom = room->is_boss ? 397.0f : 410.0f;
+            int overlap_x = game->player_x + PLAYER_W > enemy_left &&
+                            game->player_x < enemy_right;
+            int overlap_y = game->player_y + PLAYER_H > enemy_top &&
+                            game->player_y < enemy_bottom;
+
+            if (overlap_x && overlap_y && !is_dashing)
+                damage_player(game);
+        }
     }
 }
