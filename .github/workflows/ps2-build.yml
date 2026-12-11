@@ -77,6 +77,9 @@ jobs:
           mkdir -p build/OPL_APPS/HKPS2
           cp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
           printf 'title=HKPS2 Prototype\nboot=HKPS2.ELF\n' > build/OPL_APPS/HKPS2/title.cfg
+          cmp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
+          grep -Fxq 'title=HKPS2 Prototype' build/OPL_APPS/HKPS2/title.cfg
+          grep -Fxq 'boot=HKPS2.ELF' build/OPL_APPS/HKPS2/title.cfg
           (cd build && sha256sum HKPS2.ELF HKPS2.iso OPL_APPS/HKPS2/HKPS2.ELF OPL_APPS/HKPS2/title.cfg > SHA256SUMS.txt)
 
       - name: Upload ELF, ISO and map
