@@ -1,9 +1,10 @@
-
 #include <kernel.h>
 #include <sifrpc.h>
 #include <libpad.h>
 #include <gsKit.h>
 #include <dmaKit.h>
+
+#include <stdint.h>
 
 #include "game.h"
 #include "renderer.h"
@@ -12,35 +13,62 @@ static unsigned char pad_buffer[256]
     __attribute__((aligned(64)));
 
 static int pad_ready = 0;
+static uint16_t previous_buttons = 0;
 
 static GameInput poll_game_input(void)
 {
     GameInput input = {0};
     struct padButtonStatus buttons;
+    uint16_t held;
+    int state;
+    int bytes_read;
 
     if (!pad_ready)
         return input;
 
-    int state = padGetState(0, 0);
+    state = padGetState(0, 0);
 
-    if (state != PAD_STATE_STABLE &&
-        state != PAD_STATE_FINDCTP1)
+    /* Only consume a complete, stable controller report. */
+    if (state != PAD_STATE_STABLE)
         return input;
 
-    if (padRead(0, 0, &buttons) == 0)
+    bytes_read = (int)padRead(0, 0, &buttons);
+    if (bytes_read < (int)sizeof(buttons))
         return input;
 
-    unsigned short pressed = buttons.btns;
+    /* PS2 libpad reports a pressed button as a cleared bit. */
+    held = (uint16_t)(~buttons.btns);
 
-    input.left = !(pressed & PAD_LEFT);
-    input.right = !(pressed & PAD_RIGHT);
+    /* Movement is continuous while the direction is held. */
+    input.left = (held & PAD_LEFT) != 0;
+    input.right = (held & PAD_RIGHT) != 0;
 
-    input.jump_pressed = !(pressed & PAD_CROSS);
-    input.slash_pressed = !(pressed & PAD_SQUARE);
-    input.pause_pressed = !(pressed & PAD_START);
-    input.dash_pressed = !(pressed & PAD_CIRCLE);
-    input.heal_pressed = !(pressed & PAD_TRIANGLE);
-    input.map_pressed = !(pressed & PAD_SELECT);
+    /* Actions trigger once on the transition from released to pressed. */
+    input.jump_pressed =
+        ((held & PAD_CROSS) != 0) &&
+        ((previous_buttons & PAD_CROSS) == 0);
+
+    input.slash_pressed =
+        ((held & PAD_SQUARE) != 0) &&
+        ((previous_buttons & PAD_SQUARE) == 0);
+
+    input.pause_pressed =
+        ((held & PAD_START) != 0) &&
+        ((previous_buttons & PAD_START) == 0);
+
+    input.dash_pressed =
+        ((held & PAD_R1) != 0) &&
+        ((previous_buttons & PAD_R1) == 0);
+
+    input.heal_pressed =
+        ((held & PAD_L1) != 0) &&
+        ((previous_buttons & PAD_L1) == 0);
+
+    input.map_pressed =
+        ((held & PAD_SELECT) != 0) &&
+        ((previous_buttons & PAD_SELECT) == 0);
+
+    previous_buttons = held;
 
     return input;
 }
@@ -49,20 +77,18 @@ int main(int argc, char *argv[])
 {
     GSGLOBAL *gs;
     GameState game;
+    int pad_initialized;
 
     (void)argc;
     (void)argv;
 
+    /* Initialize the PS2 RPC layer before using gsKit or libpad. */
     SifInitRpc(0);
 
-    /* Inicializar gráficos */
+    /* Initialize video first so a missing controller cannot prevent output. */
     gs = gsKit_init_global();
-
-    if (!gs)
-    {
-        SleepThread();
+    if (gs == NULL)
         return 1;
-    }
 
     gs->PrimAlphaEnable = GS_SETTING_ON;
 
@@ -76,26 +102,22 @@ int main(int argc, char *argv[])
     );
 
     dmaKit_chan_init(DMA_CHANNEL_GIF);
-
     gsKit_init_screen(gs);
     gsKit_mode_switch(gs, GS_ONESHOT);
 
-    /* Inicializar el juego */
     game_init(&game);
 
-    /* Inicializar mando */
-    if (padInit(0) >= 1)
-    {
-        if (padPortOpen(0, 0, pad_buffer) != 0)
-            pad_ready = 1;
-        else
-            padEnd();
+    /* Controller input is optional; graphics and gameplay still run without it. */
+    pad_initialized = padInit(0);
+    if (pad_initialized == 1) {
+        pad_ready = (padPortOpen(0, 0, pad_buffer) != 0);
     }
 
-    /* Bucle principal */
-    while (1)
-    {
+    for (;;) {
         GameInput input = poll_game_input();
+
+        if (game.room_index < 0 || game.room_index >= GAME_ROOM_COUNT)
+            game_init(&game);
 
         game_update(&game, &input);
         game_render(gs, &game);
