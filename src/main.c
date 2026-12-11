@@ -1,102 +1,110 @@
 
 #include <kernel.h>
+#include <sifrpc.h>
+#include <libpad.h>
 #include <gsKit.h>
 #include <dmaKit.h>
 
-static void draw_rect(GSGLOBAL *gs,
-                      float x1, float y1,
-                      float x2, float y2,
-                      u64 color)
+#include "game.h"
+#include "renderer.h"
+#include "memory_budget.h"
+
+static unsigned char pad_buffer[256] __attribute__((aligned(64)));
+
+static int pad_ready = 0;
+static int previous_buttons = 0;
+
+static GameInput poll_game_input(void)
 {
-    gsKit_prim_sprite(gs, x1, y1, x2, y2, 1, color);
-}
+    GameInput input = {0};
+    struct padButtonStatus buttons;
 
-static unsigned char glyph(char c, int row)
-{
-    static const unsigned char letters[7][7] = {
-        {17, 17, 31, 17, 17, 17, 17}, /* H */
-        {17, 18, 20, 24, 20, 18, 17}, /* K */
-        {30, 17, 17, 30, 16, 16, 16}, /* P */
-        {15, 16, 16, 14, 1, 1, 30},   /* S */
-        {31, 4, 4, 4, 4, 4, 4},       /* T */
-        {31, 16, 16, 30, 16, 16, 31}, /* E */
-        {14, 17, 1, 2, 4, 8, 31}      /* 2 */
-    };
+    if (!pad_ready)
+        return input;
 
-    int index = -1;
+    int state = padGetState(0, 0);
 
-    switch (c) {
-        case 'H': index = 0; break;
-        case 'K': index = 1; break;
-        case 'P': index = 2; break;
-        case 'S': index = 3; break;
-        case 'T': index = 4; break;
-        case 'E': index = 5; break;
-        case '2': index = 6; break;
-        default: return 0;
-    }
+    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1)
+        return input;
 
-    return letters[index][row];
-}
+    if (padRead(0, 0, &buttons) == 0)
+        return input;
 
-static void draw_text(GSGLOBAL *gs, const char *text,
-                      float x, float y, float scale, u64 color)
-{
-    int i, row, col;
+    unsigned short pressed = buttons.btns;
 
-    for (i = 0; text[i] != '\0'; i++) {
-        for (row = 0; row < 7; row++) {
-            unsigned char bits = glyph(text[i], row);
+    input.left  = !(pressed & PAD_LEFT);
+    input.right = !(pressed & PAD_RIGHT);
+    input.up    = !(pressed & PAD_UP);
+    input.down  = !(pressed & PAD_DOWN);
 
-            for (col = 0; col < 5; col++) {
-                if (bits & (1 << (4 - col))) {
-                    draw_rect(gs,
-                        x + i * 6 * scale + col * scale,
-                        y + row * scale,
-                        x + i * 6 * scale + (col + 1) * scale,
-                        y + (row + 1) * scale,
-                        color);
-                }
-            }
-        }
-    }
+    input.jump   = !(pressed & PAD_CROSS);
+    input.attack = !(pressed & PAD_SQUARE);
+    input.dash   = !(pressed & PAD_CIRCLE);
+
+    input.jump_pressed =
+        input.jump && !(previous_buttons & PAD_CROSS);
+
+    input.attack_pressed =
+        input.attack && !(previous_buttons & PAD_SQUARE);
+
+    input.dash_pressed =
+        input.dash && !(previous_buttons & PAD_CIRCLE);
+
+    previous_buttons = pressed;
+
+    return input;
 }
 
 int main(int argc, char *argv[])
 {
     GSGLOBAL *gs;
+    GameState game;
 
     (void)argc;
     (void)argv;
 
+    SifInitRpc(0);
+
+    /* Inicializar gráficos primero. */
     gs = gsKit_init_global();
 
     if (!gs)
+    {
         SleepThread();
+        return 1;
+    }
 
-    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_MFD_OFF,
-                D_CTRL_STS_UNSPEC, D_CTRL_STD_OFF,
-                D_CTRL_RCYC_8, 1 << DMA_CHANNEL_GIF);
+    gs->PrimAlphaEnable = GS_SETTING_ON;
+
+    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_RELE_OFF,
+                D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC,
+                D_CTRL_STD_OFF, D_CTRL_RCYC_8,
+                1 << DMA_CHANNEL_GIF);
 
     dmaKit_chan_init(DMA_CHANNEL_GIF);
 
     gsKit_init_screen(gs);
     gsKit_mode_switch(gs, GS_ONESHOT);
 
-    for (;;) {
-        gsKit_clear(gs, GS_SETREG_RGBAQ(0, 0, 0, 0x80, 0));
+    /* Inicializar el juego. */
+    game_init(&game);
 
-        draw_text(gs, "HKPS2 TEST", 180, 100, 5,
-                  GS_SETREG_RGBAQ(255, 255, 255, 0x80, 0));
+    /* El mando es opcional: si falla, el juego igual se muestra. */
+    if (padInit(0) >= 1)
+    {
+        if (padPortOpen(0, 0, pad_buffer) != 0)
+            pad_ready = 1;
+        else
+            padEnd();
+    }
 
-        draw_rect(gs, 180, 190, 280, 290,
-                  GS_SETREG_RGBAQ(255, 0, 0, 0x80, 0));
+    /* Bucle principal. */
+    for (;;)
+    {
+        GameInput input = poll_game_input();
 
-        draw_rect(gs, 290, 190, 390, 290,
-                  GS_SETREG_RGBAQ(0, 255, 0, 0x80, 0));
-
-        draw_rect(gs, 400, 190, 500, 290,
-                  GS_SETREG_RGBAQ(0, 0, 255, 0x80, 0));
+        game_update(&game, &input);
+        game_render(gs, &game);
 
         gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
