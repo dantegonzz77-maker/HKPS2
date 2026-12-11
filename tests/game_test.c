@@ -278,16 +278,24 @@ int main(void)
     game_update(&game, &input);
     assert(game.jumps_used == 1);
 
-    /* The Belfry relic sits on the upper platform and must be collectible there. */
+    /* Double jump must reach the Belfry's right platform and collect Focus. */
     game_init(&game);
     game.room_index = 4;
     game.checkpoint_room = 4;
     game.player_x = 520.0f;
-    game.player_y = 276.0f;
-    game.grounded = 1;
-    game.enemies[4].hp = 0;
+    game.abilities = GAME_ABILITY_DOUBLE_JUMP;
+    game.enemies[4].x = 90.0f;
     input = no_input();
+    input.jump_pressed = 1;
     game_update(&game, &input);
+    input = no_input();
+    for (i = 0; i < 13; ++i) game_update(&game, &input);
+    input.jump_pressed = 1;
+    game_update(&game, &input);
+    input = no_input();
+    for (i = 0; i < 90 && !game.grounded; ++i) game_update(&game, &input);
+    assert(game.grounded == 1);
+    assert(game.player_y == 276.0f);
     assert((game.abilities & GAME_ABILITY_FOCUS) != 0);
     assert(game.ability_collected[4] == 1);
 
