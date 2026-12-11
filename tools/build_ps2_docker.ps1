@@ -21,4 +21,4 @@ make -j2 all
 if ($LASTEXITCODE -ne 0) { throw 'PS2 build failed. See the compiler output above.' }
 
 Write-Host 'PS2 ELF built at build/HKPS2.ELF.'
-Write-Host 'To create the ISO, install xorriso on the Windows host/WSL and run tools/make_iso.sh build/HKPS2.ELF.'
+Write-Host 'To create the ISO, install xorriso on the Windows host/WSL and run `sh tools/make_iso.sh build/HKPS2.ELF` from WSL or a POSIX shell.'
