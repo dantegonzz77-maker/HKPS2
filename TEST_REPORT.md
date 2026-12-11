@@ -9,7 +9,7 @@ Pruebas realizadas en Debian GNU/Linux 13 con GCC 14.2.0.
 - `make size-report` — PASS.
 - `sh -n tools/make_iso.sh tools/build_ps2_docker.sh tools/ee_size_report.sh` — PASS.
 - Verificación de sintaxis de `src/main.c` y `src/renderer.c` con encabezados temporales de prueba — PASS. No valida compatibilidad binaria ni enlace con PS2SDK real.
-- El creador ISO rechaza `/bin/true` por no ser un ELF PS2 — PASS.
+- El creador ISO rechaza `/bin/true` por no ser un ELF PS2 — PASS.\n- CI run 21: host tests, sanitizers, size report, PS2 ELF build, ISO packaging and artifact upload — PASS.\n- Regression: Inverted Belfry Focus relic is reachable from its upper platform — added for next CI run.
 - La prueba de regresión de doble salto y recarga al aterrizar — PASS.
 
 Tamaños de estructuras con ABI anfitrión:
