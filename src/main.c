@@ -7,12 +7,11 @@
 
 #include "game.h"
 #include "renderer.h"
-#include "memory_budget.h"
 
-static unsigned char pad_buffer[256] __attribute__((aligned(64)));
+static unsigned char pad_buffer[256]
+    __attribute__((aligned(64)));
 
 static int pad_ready = 0;
-static int previous_buttons = 0;
 
 static GameInput poll_game_input(void)
 {
@@ -24,7 +23,8 @@ static GameInput poll_game_input(void)
 
     int state = padGetState(0, 0);
 
-    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1)
+    if (state != PAD_STATE_STABLE &&
+        state != PAD_STATE_FINDCTP1)
         return input;
 
     if (padRead(0, 0, &buttons) == 0)
@@ -32,25 +32,15 @@ static GameInput poll_game_input(void)
 
     unsigned short pressed = buttons.btns;
 
-    input.left  = !(pressed & PAD_LEFT);
+    input.left = !(pressed & PAD_LEFT);
     input.right = !(pressed & PAD_RIGHT);
-    input.up    = !(pressed & PAD_UP);
-    input.down  = !(pressed & PAD_DOWN);
 
-    input.jump   = !(pressed & PAD_CROSS);
-    input.attack = !(pressed & PAD_SQUARE);
-    input.dash   = !(pressed & PAD_CIRCLE);
-
-    input.jump_pressed =
-        input.jump && !(previous_buttons & PAD_CROSS);
-
-    input.attack_pressed =
-        input.attack && !(previous_buttons & PAD_SQUARE);
-
-    input.dash_pressed =
-        input.dash && !(previous_buttons & PAD_CIRCLE);
-
-    previous_buttons = pressed;
+    input.jump_pressed = !(pressed & PAD_CROSS);
+    input.slash_pressed = !(pressed & PAD_SQUARE);
+    input.pause_pressed = !(pressed & PAD_START);
+    input.dash_pressed = !(pressed & PAD_CIRCLE);
+    input.heal_pressed = !(pressed & PAD_TRIANGLE);
+    input.map_pressed = !(pressed & PAD_SELECT);
 
     return input;
 }
@@ -65,7 +55,7 @@ int main(int argc, char *argv[])
 
     SifInitRpc(0);
 
-    /* Inicializar gráficos primero. */
+    /* Inicializar gráficos */
     gs = gsKit_init_global();
 
     if (!gs)
@@ -76,20 +66,24 @@ int main(int argc, char *argv[])
 
     gs->PrimAlphaEnable = GS_SETTING_ON;
 
-    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_RELE_OFF,
-                D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC,
-                D_CTRL_STD_OFF, D_CTRL_RCYC_8,
-                1 << DMA_CHANNEL_GIF);
+    dmaKit_init(
+        D_CTRL_RELE_OFF,
+        D_CTRL_MFD_OFF,
+        D_CTRL_STS_UNSPEC,
+        D_CTRL_STD_OFF,
+        D_CTRL_RCYC_8,
+        1 << DMA_CHANNEL_GIF
+    );
 
     dmaKit_chan_init(DMA_CHANNEL_GIF);
 
     gsKit_init_screen(gs);
     gsKit_mode_switch(gs, GS_ONESHOT);
 
-    /* Inicializar el juego. */
+    /* Inicializar el juego */
     game_init(&game);
 
-    /* El mando es opcional: si falla, el juego igual se muestra. */
+    /* Inicializar mando */
     if (padInit(0) >= 1)
     {
         if (padPortOpen(0, 0, pad_buffer) != 0)
@@ -98,8 +92,8 @@ int main(int argc, char *argv[])
             padEnd();
     }
 
-    /* Bucle principal. */
-    for (;;)
+    /* Bucle principal */
+    while (1)
     {
         GameInput input = poll_game_input();
 
