@@ -20,6 +20,12 @@ jobs:
       - name: Run host gameplay tests
         run: make test
 
+      - name: Run AddressSanitizer and UndefinedBehaviorSanitizer tests
+        run: make test-sanitize
+
+      - name: Report host-side static game data sizes
+        run: make size-report
+
       - name: Install ISO authoring utility
         run: |
           sudo apt-get update
