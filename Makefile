@@ -39,7 +39,7 @@ build/%.o: src/%.c | build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 
 iso: $(EE_BIN)
-	./tools/make_iso.sh $(EE_BIN)
+	sh ./tools/make_iso.sh $(EE_BIN)
 
 ee-memory-report: $(EE_BIN)
 	sh ./tools/ee_size_report.sh $(EE_BIN)
