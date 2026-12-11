@@ -1,4 +1,4 @@
-#include "ps2_startup.h"
+#include <sifrpc.h>
 #include <gsKit.h>
 #include <dmaKit.h>
 
@@ -9,8 +9,11 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
 
-    /* Use the same clean IOP/RPC startup path as the full game. */
-    hkps2_prepare_iop();
+    /*
+     * Preserve the historical working path: initialize RPC only.
+     * Do not reset the IOP before gsKit/OSD video detection.
+     */
+    SifInitRpc(0);
 
     gs = gsKit_init_global();
     if (gs == 0)

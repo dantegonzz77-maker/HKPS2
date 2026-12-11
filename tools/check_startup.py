@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the PS2 IOP/RPC startup sequence against regressions."""
+"""Prevent regressions in the known-good PS2 graphics startup sequence."""
 
 from pathlib import Path
 
@@ -10,26 +10,23 @@ def require(condition, message):
 
 
 root = Path(__file__).resolve().parents[1]
-helper = (root / "src/ps2_startup.h").read_text(encoding="utf-8")
-
-require(helper.count("SifInitRpc(0);") == 2,
-        "startup helper must initialize RPC before and after the IOP reset")
-reset_at = helper.find('while (!SifIopReset("", 0))')
-sync_at = helper.find("while (!SifIopSync())")
-rpc_again_at = helper.find("SifInitRpc(0);", helper.find("SifInitRpc(0);") + 1)
-require(-1 not in (reset_at, sync_at, rpc_again_at) and
-        reset_at < sync_at < rpc_again_at,
-        "required order is IOP reset, IOP sync, then RPC reinitialization")
 
 for relative in ("src/main.c", "src/diagnostic.c"):
     source = (root / relative).read_text(encoding="utf-8")
-    require('#include "ps2_startup.h"' in source,
-            relative + " must include the shared startup helper")
-    prepare_at = source.find("hkps2_prepare_iop();")
+    rpc_at = source.find("SifInitRpc(0);")
     video_at = source.find("gsKit_init_global();")
-    require(prepare_at >= 0 and video_at >= 0 and prepare_at < video_at,
-            relative + " must prepare the IOP before gsKit initialization")
-    require("SifInitRpc(0);" not in source,
-            relative + " must not bypass the shared IOP startup sequence")
+    submit_at = source.find("gsKit_queue_exec(gs);")
+    flip_at = source.find("gsKit_sync_flip(gs);")
 
-print("PS2 IOP/RPC startup order: PASS")
+    require(rpc_at >= 0 and video_at >= 0 and rpc_at < video_at,
+            relative + " must initialize RPC before gsKit")
+    require("hkps2_prepare_iop" not in source and "SifIopReset" not in source,
+            relative + " must not reset the OPL/emulator IOP before graphics")
+    require(submit_at >= 0 and flip_at >= 0 and submit_at < flip_at,
+            relative + " must submit the GS frame before sync/flip")
+
+diagnostic = (root / "src/diagnostic.c").read_text(encoding="utf-8")
+require(diagnostic.count("gsKit_prim_sprite(") == 3,
+        "diagnostic must retain the three large color sprites")
+
+print("Known-good PS2 graphics startup sequence: PASS")
