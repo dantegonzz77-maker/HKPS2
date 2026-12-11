@@ -28,11 +28,16 @@ static GameInput poll_game_input(void)
     state = padGetState(0, 0);
 
     /* Only consume a complete, stable controller report. */
-    if (state != PAD_STATE_STABLE)
+    if (state != PAD_STATE_STABLE) {
+        /* Do not retain stale edge-detection state across disconnects. */
+        previous_buttons = 0;
         return input;
+    }
 
-    if (padRead(0, 0, &buttons) == 0)
+    if (padRead(0, 0, &buttons) == 0) {
+        previous_buttons = 0;
         return input;
+    }
 
     /* PS2 libpad reports a pressed button as a cleared bit. */
     held = (uint16_t)(~buttons.btns);
