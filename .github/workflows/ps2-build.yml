@@ -52,6 +52,7 @@ jobs:
 
               make clean
               make -j2 all
+              make ee-memory-report
             '
 
       - name: Create OPL disc image
