@@ -142,6 +142,38 @@ int main(void)
     assert(game.room_index == 5);
     assert(game.checkpoint_room == 5);
 
+    /* Enemy patrols remain inside every room's declared horizontal bounds. */
+    for (i = 0; i < GAME_ROOM_COUNT; ++i) {
+        game_init(&game);
+        game.room_index = i;
+        game.player_x = 200.0f;
+        game.player_y = 364.0f;
+        game.enemies[i].x = game_rooms[i].enemy_min;
+        game.enemies[i].direction = -1;
+        input = no_input();
+        game_update(&game, &input);
+        assert(game.enemies[i].x == game_rooms[i].enemy_min);
+        assert(game.enemies[i].direction == 1);
+
+        game.enemies[i].x = game_rooms[i].enemy_max;
+        game.enemies[i].direction = 1;
+        game_update(&game, &input);
+        assert(game.enemies[i].x == game_rooms[i].enemy_max);
+        assert(game.enemies[i].direction == -1);
+    }
+
+    /* A left exit returns to the previous room and places the player inside it. */
+    game_init(&game);
+    game.room_index = 1;
+    game.checkpoint_room = 1;
+    game.player_x = 25.0f;
+    input = no_input();
+    input.left = 1;
+    game_update(&game, &input);
+    assert(game.room_index == 0);
+    assert(game.checkpoint_room == 0);
+    assert(game.player_x > 580.0f);
+
     /* Each area's Geo cache can be collected only once. */
     game_init(&game);
     game.player_x = 275.0f;
