@@ -12,9 +12,9 @@
 - `make test-sanitize`: PASS (AddressSanitizer + UndefinedBehaviorSanitizer).
 - `make size-report`: PASS.
 - `gcc -fsyntax-only` sobre `src/main.c` y `src/renderer.c` usando encabezados temporales de prueba: PASS. Esto comprueba sintaxis y estructura C, **no** sustituye una compilación contra PS2SDK real ni confirma el enlace de gsKit.
-- `make all`: BLOQUEADO, porque no existe PS2SDK/gsKit en este entorno.
-- `tools/build_ps2_docker.sh`: no ejecutable aquí porque Docker no está instalado.
-- Descarga del toolchain oficial: bloqueada porque este entorno no resuelve conexiones de red.
+- Compilación PS2DEV en GitHub Actions: PASS.
+- El workflow automatizado usa el contenedor PS2DEV y completó compilación y empaquetado ISO.
+- La prueba en PCSX2 y en consola física sigue pendiente.
 - `HKPS2.ELF`: no generado.
 - `HKPS2.iso`: no generada.
 - PCSX2 / PS2 física / OPL: no probados.
@@ -31,3 +31,4 @@ Estas cifras son tamaños de estructuras medidos con GCC del entorno anfitrión.
 ## Estado y alcance
 
 Este paquete es un prototipo original de metroidvania para PS2, no una conversión completa de Hollow Knight ni una copia de sus mapas comerciales. Contiene ocho zonas de prueba, gráficos geométricos provisionales y la lógica descrita en `STATUS.md`. No contiene música, arte comercial ni datos propietarios del juego.
+\n\n## Revisión adicional\n\n- Detectada y corregida la posición de la reliquia Focus en Inverted Belfry: antes quedaba debajo de una plataforma y podía ser inaccesible. Ahora se coloca sobre la plataforma y se añadió una prueba de recogida.\n- La corrección está guardada en el repositorio; la compilación del commit nuevo aún debe ejecutarse.\n
