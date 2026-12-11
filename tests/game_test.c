@@ -116,6 +116,16 @@ int main(void)
     assert(game.player_x > start_x + 5.0f);
     assert(game.dash_cooldown > 0);
 
+    /* Direction + dash on the same frame must dash in the requested direction. */
+    game_init(&game);
+    input = no_input();
+    input.left = 1;
+    input.dash_pressed = 1;
+    start_x = game.player_x;
+    game_update(&game, &input);
+    assert(game.player_facing == -1);
+    assert(game.player_x < start_x - 5.0f);
+
     /* Side exits connect the eight original test areas and set checkpoints. */
     game_init(&game);
     game.player_x = 590.0f;
