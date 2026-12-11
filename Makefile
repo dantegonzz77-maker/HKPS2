@@ -20,7 +20,7 @@ build:
 ifeq ($(strip $(PS2SDK)),)
 all iso check-ps2-env:
 	@echo "PS2SDK not found. Set PS2DEV and PS2SDK, then install gsKit." >&2
-	@echo "For a container build, run: tools/build_ps2_docker.sh" >&2
+	@echo "For a container build, run: sh tools/build_ps2_docker.sh" >&2
 	@false
 else
 include $(PS2SDK)/samples/Makefile.pref
