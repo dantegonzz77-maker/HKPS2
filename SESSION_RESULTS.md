@@ -9,13 +9,14 @@
 - La reliquia Focus de Inverted Belfry se movió a una posición accesible sobre la plataforma derecha.
 - `game_init()` limpia toda la estructura, incluidos campos reservados.
 - La dirección solicitada en el mismo frame que el dash se aplica antes de iniciar el desplazamiento.
+- La lectura inestable o desconexión del mando reinicia el estado de detección de pulsaciones para evitar estados obsoletos.
 
 ## Pruebas de regresión agregadas
 - Límites de geometría de las ocho habitaciones.
 - Índices de habitación inválidos.
 - Colisiones verticales de enemigos y ataques.
 - Dash sobre pinchos.
-- Recogida de la reliquia Focus desde la plataforma.
+- Ruta completa de doble salto hasta la plataforma y recogida de la reliquia Focus.
 - Inicialización de campos reservados.
 - Aterrizaje en plataformas y recarga del doble salto.
 - Dash simultáneo con izquierda/derecha.
