@@ -1,6 +1,6 @@
 # Metroidvania PS2 — adaptation prototype v4
 
-**Status: expanded source prototype v4. It is not the complete Hollow Knight game, not a finished port, and not an ISO.**
+**Status: expanded source prototype v4. It is not the complete Hollow Knight game or a finished port. The PS2 ELF and OPL ISO are built by GitHub Actions; neither has been confirmed on the target console yet.**
 
 This project is a separate PS2-side prototype based on the uploaded PS1 source repository. The uploaded project targets PS1 and uses PSoXide APIs; its PS1 executable and runtime cannot be loaded as a native PS2 game. The upload also does not contain the original game's cooked assets or the external PSoXide SDK checkout.
 
@@ -45,7 +45,7 @@ The maps and assets are original placeholders, not extracted from Hollow Knight.
 
 The hard design ceiling is 32 MiB of Emotion Engine main RAM. GS VRAM (4 MiB) and IOP RAM are physically separate pools and are tracked independently. The simulation uses fixed-size structs and static room data; the game logic performs no `malloc`/`free` allocations. The renderer uses gsKit primitives rather than loading full-screen textures.
 
-The budget reservations add up to 16 MiB, leaving a 16 MiB unassigned safety margin. These are **design ceilings, not measured peak usage**. The final PS2SDK/gsKit executable must still be measured because SDK, DMA, stack, and graphics allocations contribute to EE RAM. See [MEMORY_BUDGET.md](MEMORY_BUDGET.md).
+The budget reservations add up to 16 MiB, leaving a 16 MiB unassigned safety margin. These are **design ceilings, not measured peak usage**. The PS2SDK/gsKit executable is compiled by the repository's GitHub Actions workflow, but SDK, DMA, stack, and graphics allocations still need runtime measurement on PCSX2 and real hardware. See [MEMORY_BUDGET.md](MEMORY_BUDGET.md).
 
 Compile-time guards in `src/memory_budget.h` and `src/game.c` reject reservation overrun, oversized game state, or oversized static room definitions.
 
@@ -84,7 +84,7 @@ Then run:
 make
 ```
 
-Expected output: `build/HKPS2.ELF`. This build has **not** been run against a real PS2SDK installation in this environment. Host tests are not a substitute for compiling against the actual SDK.
+Expected output: `build/HKPS2.ELF`. The repository's GitHub Actions workflow also compiles against the PS2DEV container and packages `HKPS2.iso`. A successful automated build verifies compilation and packaging, not boot or performance on a physical PS2.
 
 ## ISO for OPL
 
@@ -94,7 +94,7 @@ Only after a successful PS2 ELF build, install `xorriso`, `genisoimage`, or `mki
 make iso
 ```
 
-This stages `BOOT.ELF`, writes `SYSTEM.CNF`, and creates `build/HKPS2.iso`. The ISO target refuses to run without the ELF. Any ISO must be tested in PCSX2 and then on the target PS2/OPL setup. **No ELF or ISO is included in this source ZIP.**
+This stages `BOOT.ELF`, writes `SYSTEM.CNF`, and creates `build/HKPS2.iso`. The ISO target refuses to run without the ELF. Any ISO must be tested in PCSX2 and then on the target PS2/OPL setup. The workflow publishes the ELF, ISO and map file as a downloadable build artifact.
 
 ## Known unfinished work
 
@@ -121,4 +121,4 @@ See [PS2_BUILD_GUIDE.md](PS2_BUILD_GUIDE.md) for the Docker and GitHub Actions b
 - `make test-sanitize` — host-side AddressSanitizer/UndefinedBehaviorSanitizer test.
 - `make ee-memory-report` — reports static ELF sections when a PS2 cross-size tool is available.
 
-The automation files are prepared but have not been executed against a real PS2DEV toolchain in this environment. A successful CI run is still required before claiming a valid ELF or ISO.
+The automation runs in GitHub Actions using the PS2DEV container. A successful CI run confirms that an ELF and ISO were generated, but real-console compatibility remains unverified until tested on hardware.
