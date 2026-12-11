@@ -261,6 +261,7 @@ void game_update(GameState *game, const GameInput *input)
 
     /* Spikes are sparse, fixed geometry; their cooldown shares the damage limiter. */
     if (room->hazard_width > 0.0f && game->grounded && !is_dashing &&
+        game->player_y + PLAYER_H > 397.0f &&
         game->player_x + PLAYER_W > room->hazard_x &&
         game->player_x < room->hazard_x + room->hazard_width) {
         damage_player(game);

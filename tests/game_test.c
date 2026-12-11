@@ -354,6 +354,20 @@ int main(void)
     }
 
 
+    /* Raised platforms above floor spikes must remain safe. */
+    game_init(&game);
+    game.room_index = 2;
+    game.player_x = 410.0f; /* Overlaps the hazard horizontally. */
+    game.player_y = 248.0f; /* Standing on the platform at y=294. */
+    game.velocity_y = 0.0f;
+    game.grounded = 1;
+    game.enemies[2].hp = 0;
+    input = no_input();
+    game_update(&game, &input);
+    assert(game.grounded == 1);
+    assert(game.player_y + 46.0f < 397.0f);
+    assert(game.player_hp == 5);
+
     /* A dash must also protect against the room's floor hazard. */
     game_init(&game);
     game.room_index = 2;
