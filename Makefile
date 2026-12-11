@@ -42,7 +42,7 @@ iso: $(EE_BIN)
 	./tools/make_iso.sh $(EE_BIN)
 
 ee-memory-report: $(EE_BIN)
-	./tools/ee_size_report.sh $(EE_BIN)
+	sh ./tools/ee_size_report.sh $(EE_BIN)
 endif
 
 clean:
