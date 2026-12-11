@@ -59,24 +59,24 @@ def main():
             entries[name] = (extent, size, is_directory)
         offset += record_length
 
-    for required in ("BOOT.ELF;1", "SYSTEM.CNF;1"):
+    for required in ("HKPS_000.01;1", "SYSTEM.CNF;1"):
         if required not in entries:
             raise ValueError("missing ISO root file: " + required)
         if entries[required][2]:
             raise ValueError(required + " must be a regular file")
 
-    boot_extent, boot_size, _ = entries["BOOT.ELF;1"]
+    boot_extent, boot_size, _ = entries["HKPS_000.01;1"]
     boot_elf = read_iso_file(image, boot_extent, boot_size)
     if len(boot_elf) < 52 or boot_elf[:4] != b"\x7fELF":
-        raise ValueError("BOOT.ELF is not a complete ELF executable")
+        raise ValueError("HKPS_000.01 is not a complete ELF executable")
     if boot_elf[4] != 1 or boot_elf[5] != 1:
-        raise ValueError("BOOT.ELF must be ELF32 little-endian")
+        raise ValueError("HKPS_000.01 must be ELF32 little-endian")
     elf_type, elf_machine = struct.unpack_from("<HH", boot_elf, 16)
     if elf_type != 2 or elf_machine != 8:
-        raise ValueError("BOOT.ELF must be ET_EXEC / EM_MIPS")
+        raise ValueError("HKPS_000.01 must be ET_EXEC / EM_MIPS")
     entry_point = struct.unpack_from("<I", boot_elf, 24)[0]
     if entry_point == 0:
-        raise ValueError("BOOT.ELF has a zero entry point")
+        raise ValueError("HKPS_000.01 has a zero entry point")
     if expected_elf_path:
         with open(expected_elf_path, "rb") as source:
             if boot_elf != source.read():
@@ -86,15 +86,15 @@ def main():
     system_cnf = read_iso_file(image, cnf_extent, cnf_size).decode("ascii", "strict")
     lines = [line.strip() for line in system_cnf.splitlines()]
     if "BOOT2 = cdrom0:\\BOOT.ELF;1" not in lines:
-        raise ValueError("SYSTEM.CNF does not point BOOT2 to cdrom0:\\BOOT.ELF;1")
+        raise ValueError("SYSTEM.CNF does not point BOOT2 to cdrom0:\\HKPS_000.01;1")
     if "VER = 1.00" not in lines:
         raise ValueError("SYSTEM.CNF is missing the expected disc version")
 
     print("ISO9660 primary descriptor: PASS")
-    print("Root contains BOOT.ELF and SYSTEM.CNF: PASS")
-    print("BOOT.ELF is ELF32 little-endian ET_EXEC / EM_MIPS with an entry point: PASS")
+    print("Root contains HKPS_000.01 and SYSTEM.CNF: PASS")
+    print("HKPS_000.01 is ELF32 little-endian ET_EXEC / EM_MIPS with an entry point: PASS")
     if expected_elf_path:
-        print("ISO BOOT.ELF matches standalone HKPS2.ELF byte-for-byte: PASS")
+        print("ISO HKPS_000.01 matches standalone HKPS2.ELF byte-for-byte: PASS")
     print("SYSTEM.CNF BOOT2 entry: PASS")
     return 0
 
