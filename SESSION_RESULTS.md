@@ -18,7 +18,9 @@
 - Recogida de la reliquia Focus desde la plataforma.
 - Inicialización de campos reservados.
 - Aterrizaje en plataformas y recarga del doble salto.
-- Dash simultáneo con izquierda/derecha.\n- Límites de patrulla de enemigos en las ocho habitaciones.\n- Transición de regreso al cruzar la salida izquierda.
+- Dash simultáneo con izquierda/derecha.
+- Límites de patrulla de enemigos en las ocho habitaciones.
+- Transición de regreso al cruzar la salida izquierda.
 
 ## Compilación y empaquetado
 - Pruebas host y sanitizadores: PASS.
