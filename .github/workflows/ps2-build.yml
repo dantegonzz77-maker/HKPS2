@@ -52,7 +52,7 @@ jobs:
 
               make clean
               make -j2 all
-              sh tools/ee_size_report.sh build/HKPS2.ELF
+              sh tools/ee_size_report.sh build/HKPS2.ELF | tee build/HKPS2-size.txt
             '
 
       - name: Create OPL disc image
@@ -60,6 +60,7 @@ jobs:
           test -f build/HKPS2.ELF
           sudo chown -R "$USER":"$USER" build
           sh tools/make_iso.sh build/HKPS2.ELF
+          sha256sum build/HKPS2.ELF build/HKPS2.iso > build/SHA256SUMS.txt
 
       - name: Upload ELF, ISO and map
         uses: actions/upload-artifact@v4
@@ -69,4 +70,6 @@ jobs:
             build/HKPS2.ELF
             build/HKPS2.iso
             build/HKPS2.map
+            build/HKPS2-size.txt
+            build/SHA256SUMS.txt
           if-no-files-found: error
