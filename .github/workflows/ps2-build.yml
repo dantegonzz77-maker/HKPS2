@@ -23,6 +23,17 @@ jobs:
       - name: Check shell script syntax
         run: sh -n tools/make_iso.sh tools/build_ps2_docker.sh tools/ee_size_report.sh
 
+      - name: Check PowerShell helper syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/tools/build_ps2_docker.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+
       - name: Run AddressSanitizer and UndefinedBehaviorSanitizer tests
         run: make test-sanitize
 
