@@ -57,7 +57,7 @@ No PS2 toolchain is needed for the simulation tests:
 make test
 ```
 
-The tests cover movement, jumping, double-jump unlock, slash direction/range, enemy contact damage, dash, Soul limits, Focus healing and its cooldown, map pause behavior, all eight room definitions, room transitions, Geo/relic pickups, hazards, checkpoint respawn and the final encounter. They pass with GCC warnings-as-errors and with AddressSanitizer/UndefinedBehaviorSanitizer in the development environment.
+The tests cover movement, jumping, platform landing, double-jump unlock/recharge, slash direction/range, vertical enemy collisions, enemy patrol bounds in all eight rooms, directional dash, Soul limits, Focus healing and its cooldown, map pause behavior, room geometry, left/right room transitions, Geo/relic pickups, hazards, checkpoint respawn and the final encounter. They pass with GCC warnings-as-errors and with AddressSanitizer/UndefinedBehaviorSanitizer in the development environment.
 
 Run `make size-report` to inspect the host-side size of the fixed game-state and room data structures.
 
