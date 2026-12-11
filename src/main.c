@@ -74,11 +74,11 @@ int main(int argc, char *argv[])
     (void)argv;
 
     /*
-     * Match the earlier working graphics startup: initialize RPC, but do
-     * not reset/reboot the IOP that OPL or the emulator has already started.
+     * Do not reboot the IOP here. gsKit_init_global() queries the console's
+     * OSD configuration, and resetting the IOP before that query can leave
+     * its RPC service unavailable on some launch paths (including emulators
+     * and OPL). Video startup must not depend on controller modules.
      */
-    SifInitRpc(0);
-
     gs = gsKit_init_global();
     if (gs == NULL)
         return 1;
@@ -105,7 +105,8 @@ int main(int argc, char *argv[])
 
     game_init(&game);
 
-    /* Controller modules are optional; graphics are already initialized. */
+    /* Initialize EE-side RPC without resetting the IOP or video subsystem. */
+    SifInitRpc(0);
     if (SifLoadModule("rom0:SIO2MAN", 0, NULL) >= 0 &&
         SifLoadModule("rom0:PADMAN", 0, NULL) >= 0 &&
         padInit(0) == 1) {
