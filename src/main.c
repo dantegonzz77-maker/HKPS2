@@ -135,12 +135,13 @@ int main(int argc, char *argv[])
         game_render(gs, &game);
 
         /*
-         * gsKit's documented one-shot loop waits for the display flip
-         * before submitting the queued frame. Keep this ordering consistent
-         * with the upstream gsKit examples.
+         * Submit the queued GIF/DMA work first, then wait for the display
+         * flip. This is the order used by the upstream gsKit one-shot
+         * examples; flipping before queue_exec can leave the frame queue
+         * unsent and make OPL appear to return to its menu.
          */
-        gsKit_sync_flip(gs);
         gsKit_queue_exec(gs);
+        gsKit_sync_flip(gs);
     }
 
     return 0;
