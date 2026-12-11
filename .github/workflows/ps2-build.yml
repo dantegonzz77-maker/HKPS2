@@ -45,7 +45,7 @@ jobs:
       - name: Install ISO authoring utility
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso
+          sudo apt-get install -y genisoimage xorriso
 
       - name: Compile game and diagnostic PS2 ELFs in PS2DEV container
         run: |
