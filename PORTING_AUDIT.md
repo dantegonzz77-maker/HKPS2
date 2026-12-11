@@ -28,7 +28,7 @@ This is an initial vertical slice, not a full conversion of the original rendere
 - `make test` passes on the host using GCC.
 - The same gameplay tests pass with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
 - `main.c` and `renderer.c` pass a host C syntax check using temporary API stubs. This only checks C syntax; it does not verify compatibility with a real PS2SDK release.
-- No PS2 ELF was produced, because this build environment has no PS2DEV EE compiler, PS2SDK, or gsKit installation. No ISO was produced, and no PCSX2/OPL/console boot test has been run.
+- GitHub Actions run 21 successfully compiled a PS2 ELF using the `ps2dev/ps2dev` container, created the OPL ISO, and uploaded ELF, ISO and map as `HKPS2-test-build`. No PCSX2/OPL/physical-console boot test has been run.
 
 ## Expanded gameplay and memory guardrails
 
@@ -62,4 +62,4 @@ This is an initial vertical slice, not a full conversion of the original rendere
 - Added a second movement speed phase for the final guardian at half health.
 - Host tests cover the new room count, double-jump unlock, healing resource/cooldown path and map pause behavior.
 - These are original placeholder regions and mechanics, not the commercial Hollow Knight maps, assets, names or campaign.
-- Real PS2SDK/gsKit compile, ELF generation, ISO creation, PCSX2 testing, console testing and measured 32 MiB peak usage remain outstanding because the required toolchain and target runtime are unavailable in this environment.
+- PS2SDK/gsKit compile, ELF generation and ISO creation now pass in GitHub Actions. PCSX2 testing, physical-console testing and measured 32 MiB peak usage remain outstanding.
