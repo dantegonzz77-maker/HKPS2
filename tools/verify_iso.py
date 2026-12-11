@@ -17,6 +17,7 @@ def read_iso_file(image, extent, size):
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "build/HKPS2.iso"
+    expected_elf_path = sys.argv[2] if len(sys.argv) > 2 else None
     with open(path, "rb") as source:
         image = source.read()
 
@@ -73,16 +74,27 @@ def main():
     elf_type, elf_machine = struct.unpack_from("<HH", boot_elf, 16)
     if elf_type != 2 or elf_machine != 8:
         raise ValueError("BOOT.ELF must be ET_EXEC / EM_MIPS")
+    entry_point = struct.unpack_from("<I", boot_elf, 24)[0]
+    if entry_point == 0:
+        raise ValueError("BOOT.ELF has a zero entry point")
+    if expected_elf_path:
+        with open(expected_elf_path, "rb") as source:
+            if boot_elf != source.read():
+                raise ValueError("ISO BOOT.ELF differs from the standalone ELF")
 
     cnf_extent, cnf_size, _ = entries["SYSTEM.CNF;1"]
     system_cnf = read_iso_file(image, cnf_extent, cnf_size).decode("ascii", "strict")
     lines = [line.strip() for line in system_cnf.splitlines()]
     if "BOOT2 = cdrom0:\\BOOT.ELF;1" not in lines:
         raise ValueError("SYSTEM.CNF does not point BOOT2 to cdrom0:\\BOOT.ELF;1")
+    if "VER = 1.00" not in lines:
+        raise ValueError("SYSTEM.CNF is missing the expected disc version")
 
     print("ISO9660 primary descriptor: PASS")
     print("Root contains BOOT.ELF and SYSTEM.CNF: PASS")
-    print("BOOT.ELF is ELF32 little-endian ET_EXEC / EM_MIPS: PASS")
+    print("BOOT.ELF is ELF32 little-endian ET_EXEC / EM_MIPS with an entry point: PASS")
+    if expected_elf_path:
+        print("ISO BOOT.ELF matches standalone HKPS2.ELF byte-for-byte: PASS")
     print("SYSTEM.CNF BOOT2 entry: PASS")
     return 0
 
