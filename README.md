@@ -98,8 +98,7 @@ This stages `BOOT.ELF`, writes `SYSTEM.CNF`, and creates `build/HKPS2.iso`. The 
 
 ## Known unfinished work
 
-- Real PS2SDK compilation and API-version fixes.
-- Rendering, controller and performance tests in PCSX2 and on hardware.
+- Runtime rendering, controller, performance and compatibility tests in PCSX2 and on hardware.
 - Actual audio/music pipeline and saved settings.
 - Full animation/state machine, visual effects, title/options menus and polished combat.
 - Disc data pack format and bounded room streaming for a larger campaign.
