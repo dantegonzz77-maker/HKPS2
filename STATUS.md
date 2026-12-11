@@ -12,12 +12,12 @@
 - ISO packaging script validates the PS2 ELF header before making `SYSTEM.CNF` and the disc image.
 - Docker build helper and GitHub Actions workflow for a PS2DEV build attempt.
 
-## Verified in this session
+## Verified in the latest GitHub Actions run
 
-- `make test`: PASS using host GCC 14.2.0 with `-Wall -Wextra -Werror -pedantic`.
-- Host build with AddressSanitizer + UndefinedBehaviorSanitizer: PASS.
+- `make test`: PASS in GitHub Actions using host GCC with `-Wall -Wextra -Werror -pedantic`.
+- Host build with AddressSanitizer + UndefinedBehaviorSanitizer: PASS in GitHub Actions.
 - `make size-report`: PASS. Host ABI sizes: `GameState` 180 bytes, `GameEnemy` 8 bytes, `GameRoomDefinition` 84 bytes, eight room definitions 672 bytes.
-- `make iso`: correctly stops because PS2SDK is not installed in this environment.
+- GitHub Actions PS2DEV container build: PASS; ELF and OPL ISO generated and uploaded as `HKPS2-test-build`.
 - Network access from the build container is unavailable, and Docker is not installed here; therefore the official PS2DEV toolchain cannot be pulled and run in this session.
 
 ## Not verified / not produced
@@ -32,7 +32,7 @@
 
 The uploaded PS1 repository targets PS1 and uses PSoXide-specific APIs. The PS2 code here is a separate original metroidvania prototype, not a complete conversion of that PS1 project or the commercial Hollow Knight game. It uses original placeholder art, areas, enemies and names and does not bundle proprietary game content.
 
-## Última corrección de lógica
+## Últimas correcciones de lógica
 
 - El contador de saltos se reinicia al aterrizar en suelo o plataforma.
-- Se agregó una prueba de regresión para comprobar que el doble salto se puede volver a usar tras aterrizar.
+- Se agregó una prueba de regresión para comprobar que el doble salto se puede volver a usar tras aterrizar.\n- Se corrigió la posición de la reliquia Focus de Inverted Belfry: ahora queda sobre la plataforma superior y se agregó una prueba de recogida.\n- Se añadieron comprobaciones de límites de geometría, índices de habitación y colisiones verticales.\n- La última ejecución de CI pasó pruebas normales, sanitizadores, compilación PS2 y empaquetado ISO.
