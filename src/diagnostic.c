@@ -1,17 +1,31 @@
 #include <gsKit.h>
 #include <dmaKit.h>
 
+/*
+ * Minimal GS-only diagnostic.
+ *
+ * This deliberately draws no sprites, text, textures, controller input,
+ * or game state. It tests only gsKit initialization, framebuffer setup,
+ * GIF DMA submission, and buffer flipping.
+ */
 int main(int argc, char *argv[])
 {
     GSGLOBAL *gs;
+    unsigned int frame = 0;
+    unsigned int phase = 0;
+    static const unsigned char colors[6][3] = {
+        {32, 32, 32},
+        {220, 48, 48},
+        {48, 200, 80},
+        {48, 96, 220},
+        {220, 190, 48},
+        {180, 64, 200}
+    };
 
     (void)argc;
     (void)argv;
 
-    /*
-     * This is intentionally a graphics-only boot test. Do not reset the IOP:
-     * the test must isolate GS/DMA initialization from OSD and pad services.
-     */
+    /* Keep the historical graphics-first path: no IOP reset or RPC init. */
     gs = gsKit_init_global();
     if (gs == 0)
         return 1;
@@ -37,15 +51,12 @@ int main(int argc, char *argv[])
     gsKit_set_test(gs, GS_ZTEST_OFF);
 
     for (;;) {
-        gsKit_clear(gs, GS_SETREG_RGBAQ(8, 14, 24, 0x80, 0));
+        if ((frame++ % 60u) == 0u)
+            phase = (phase + 1u) % 6u;
 
-        gsKit_prim_sprite(gs, 72.0f, 96.0f, 216.0f, 352.0f, 1,
-                          GS_SETREG_RGBAQ(220, 55, 65, 0x80, 0));
-        gsKit_prim_sprite(gs, 248.0f, 96.0f, 392.0f, 352.0f, 1,
-                          GS_SETREG_RGBAQ(70, 205, 125, 0x80, 0));
-        gsKit_prim_sprite(gs, 424.0f, 96.0f, 568.0f, 352.0f, 1,
-                          GS_SETREG_RGBAQ(75, 125, 225, 0x80, 0));
-
+        gsKit_clear(gs, GS_SETREG_RGBAQ(
+            colors[phase][0], colors[phase][1], colors[phase][2], 0x80, 0
+        ));
         gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
     }
