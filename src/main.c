@@ -21,7 +21,6 @@ static GameInput poll_game_input(void)
     struct padButtonStatus buttons;
     uint16_t held;
     int state;
-    int bytes_read;
 
     if (!pad_ready)
         return input;
@@ -32,8 +31,7 @@ static GameInput poll_game_input(void)
     if (state != PAD_STATE_STABLE)
         return input;
 
-    bytes_read = (int)padRead(0, 0, &buttons);
-    if (bytes_read < (int)sizeof(buttons))
+    if (padRead(0, 0, &buttons) == 0)
         return input;
 
     /* PS2 libpad reports a pressed button as a cleared bit. */
