@@ -49,8 +49,9 @@ int main(int argc, char *argv[])
         gsKit_prim_sprite(gs, 424.0f, 96.0f, 568.0f, 352.0f, 1,
                           GS_SETREG_RGBAQ(75, 125, 225, 0x80, 0));
 
-        gsKit_queue_exec(gs);
+        /* Match gsKit's documented one-shot frame order. */
         gsKit_sync_flip(gs);
+        gsKit_queue_exec(gs);
     }
 
     return 0;
