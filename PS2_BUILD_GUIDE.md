@@ -42,6 +42,8 @@ After a successful ELF build, install an ISO authoring program and run:
 
 The ISO script validates that `BOOT.ELF` is a 32-bit little-endian MIPS executable before creating the disc image. It refuses host executables, dummy files, and arbitrary data.
 
+The CI artifact also includes `SHA256SUMS.txt`. After extracting the artifact, run `sha256sum -c SHA256SUMS.txt` from the extracted folder to verify the ELF and ISO files.
+
 ## What success means
 
 A successful build produces a technically valid PS2 ELF and a disc image with `SYSTEM.CNF` and `BOOT.ELF`. It does **not** prove that the game runs correctly. Test in PCSX2 first, then on a PS2/OPL setup. Input response, video mode, rendering, stability, load performance and memory use still need real runtime tests.
