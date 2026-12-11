@@ -1,48 +1,38 @@
-# PS2 memory budget — hard design ceiling: 32 MiB EE RAM
+# Presupuesto de memoria PS2 — límite de diseño: 32 MiB de RAM EE
 
-The PlayStation 2 Emotion Engine has 32 MiB of main RAM. The Graphics Synthesizer's 4 MiB VRAM and the IOP's RAM are separate pools; they are not counted as EE RAM here.
+La Emotion Engine tiene 32 MiB de RAM principal. La VRAM del Graphics Synthesizer y la RAM del IOP son memorias separadas y no se suman a esos 32 MiB.
 
-| EE RAM category | Maximum reservation |
+| Categoría EE | Reserva máxima de diseño |
 |---|---:|
-| Program code + static data | 6 MiB |
-| Game state / bounded actor state | 1 MiB |
-| One active room | 2 MiB |
-| Asset decode scratch | 1 MiB |
-| Streaming cache | 2 MiB |
-| Audio buffers | 1 MiB |
-| Main and worker stacks | 1 MiB |
-| PS2SDK, gsKit and DMA allocations | 2 MiB |
-| **Total reserved** | **16 MiB** |
-| **Unassigned safety headroom** | **16 MiB** |
+| Código y datos estáticos | 6 MiB |
+| Estado del juego | 1 MiB |
+| Habitación activa | 2 MiB |
+| Memoria temporal de decodificación | 1 MiB |
+| Caché de streaming | 2 MiB |
+| Audio | 1 MiB |
+| Pilas | 1 MiB |
+| PS2SDK, gsKit y DMA | 2 MiB |
+| **Total reservado** | **16 MiB** |
+| **Margen no asignado** | **16 MiB** |
 
-These values are **reservations/ceilings, not measured runtime usage**. The current prototype does not yet load art or audio assets. Its fixed-size state and eight static room definitions are small; the room definitions are stored as static read-only data, and only the current room is rendered/updated. No game-logic heap allocation is used.
+Estas reservas son límites de diseño, no medidas de uso real durante la ejecución. El prototipo actual tiene estado fijo y datos estáticos de ocho habitaciones; todavía no carga un archivo de recursos ni música.
 
-`src/memory_budget.h` checks that the reservations fit within 32 MiB. `src/game.c` additionally checks at compile time that `GameState` fits inside the 1 MiB state reservation and the static room table fits inside the 2 MiB content reservation.
+## Medición estática de compilación
 
-## Optimization rules
+En la compilación automática 94, el ELF PS2 reportó:
+- `.text`: 179.340 bytes.
+- `.data`: 6.136 bytes.
+- `.bss`: 27.424 bytes.
+- Total estático de esas secciones: 212.900 bytes (aprox. 208 KiB).
 
-1. No unbounded heap allocation. Use fixed-capacity pools and a single bounded active-room arena.
-2. Keep only one room's mutable state resident. Stream the next room before transition, then reuse the same arena.
-3. Decode textures/audio in small chunks into the 1 MiB scratch reservation. Do not keep a complete compressed archive and its complete decoded copy resident together.
-4. Respect the independent 4 MiB GS VRAM limit. Do not treat GS VRAM as extra EE RAM.
-5. Reuse enemy, projectile, particle and effect pools. Drop cosmetic effects when a pool is full rather than allocating more memory.
-6. Keep renderer geometry compact. Current prototype uses GS primitives and does not allocate texture atlases.
-7. Profile the final ELF sections (`.text`, `.rodata`, `.data`, `.bss`), stack high-water, gsKit/DMA allocations, IOP/SPU buffers and peak room-load usage on PCSX2 and real hardware before claiming 32 MiB compliance.
+La medida no incluye pico de pila/heap, todas las asignaciones de gsKit/DMA, RAM IOP ni VRAM GS. No debe interpretarse como el consumo máximo real de RAM.
 
-## Current prototype footprint
+Las pruebas host informan `GameState` de 180 bytes, `GameEnemy` de 8 bytes y `GameRoomDefinition` de 84 bytes; son tamaños de estructuras en el ABI anfitrión y no una medición de la memoria total de PS2.
 
-The PS2DEV CI artifact from build run 65 was inspected with the MIPS ELF tools. Its static ELF sections measured: `.text` 178,380 bytes, `.data` 6,136 bytes, `.bss` 27,488 bytes; combined static sections: 212,004 bytes (about 207 KiB). The load segment reports 212,320 bytes of memory. This is a useful static baseline, **not** total runtime usage: gsKit/DMA allocations, stack high-water, libc state and future buffers still need runtime profiling. The CI workflow now records the ELF size report and SHA-256 checksums in each build artifact.
+## Reglas de optimización
 
-Host GCC measurement (`make size-report`):
-
-- `GameState`: 180 bytes.
-- `GameEnemy`: 8 bytes.
-- `GameRoomDefinition`: 84 bytes.
-- All eight room definitions together: 672 bytes.
-
-These measurements describe the host C ABI's static game data only. They are not a measurement of the final PS2 executable or runtime. `GameState` is also guarded at compile time against the 1 MiB game-state reservation. The eight room definitions are guarded against the 2 MiB active-room/content reservation.
-- Enemy state, Geo flags and ability-relic flags are fixed arrays sized by `GAME_ROOM_COUNT`.
-- Simulation code contains no `malloc`/`free` calls.
-- The renderer uses GS primitive calls and a 180-byte built-in 3x5 font; it has no game texture archive or music bank yet.
-
-The 16 MiB safety headroom is reserved, not a claim that exactly 16 MiB is free in the final executable. SDK allocations and runtime stack use still need target measurement.
+1. Evitar asignaciones de heap no acotadas.
+2. Mantener pools y buffers de capacidad fija.
+3. Respetar por separado los límites de RAM EE, RAM IOP y VRAM GS.
+4. Mantener compacta la geometría de dibujo.
+5. Medir uso máximo de pila, heap, SDK, DMA y contenido activo en PCSX2 y hardware antes de afirmar que se cumple el límite de 32 MiB.

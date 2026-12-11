@@ -1,27 +1,32 @@
-# Remaining porting work
+# Hoja de ruta restante
 
-The v4 prototype is not a complete port. The uploaded PS1 source is Rust code built for the PS1 target and PSoXide crates. Porting the full codebase is a separate, much larger engineering effort; this C prototype currently replaces only a small gameplay slice.
+El prototipo v4 es una pequeña adaptación original para PS2, no un port completo del juego comercial ni una conversión directa del ejecutable PS1.
 
-## Blocking steps before a PS2 build
+## Infraestructura ya completada
 
-1. Install a matching PS2DEV/PS2SDK and gsKit toolchain.
-2. Compile the three EE translation units against those real headers and libraries.
-3. Fix any SDK-version-specific API and linker differences.
-4. Produce `build/HKPS2.ELF` and inspect its ELF sections and linker map.
-5. Build `build/HKPS2.iso` using `make iso`.
-6. Boot in PCSX2 and test pad polling, video mode, frame pacing and area transitions.
-7. Test on the target PS2 and OPL configuration.
-8. Profile total EE RAM, GS VRAM, DMA buffers, stack high-water and IOP/audio use. Keep EE peak use below 32 MiB with a measured margin.
+1. Entorno PS2DEV/PS2SDK y gsKit en GitHub Actions.
+2. Compilación de los módulos C para Emotion Engine.
+3. Generación de ELF de juego y diagnóstico.
+4. Creación de ISO con `SYSTEM.CNF` y ejecutable interno `HKPS_000.01`.
+5. Verificación estructural de ambas ISO y comparación binaria entre ELF independiente e incluido.
 
-## Work needed for a full game-quality release
+La compilación 94 pasó las pruebas de host, sanitizadores, compilación cruzada y empaquetado.
 
-- A proper title screen, settings, pause menu and user-facing labels.
-- A room/asset format and bounded disc streaming. The current rooms are small static C definitions.
-- Animated sprite sheets for player, enemies, effects and guardian; the current renderer uses primitives.
-- More complete physics, collision geometry, camera behavior and enemy AI.
-- Audio playback, music transitions, sound effects and memory budgeting for IOP/SPU buffers.
-- Persistent save support and safe handling of memory-card errors.
-- More regions, optional routes, bosses, checkpoints, progression and playtesting.
-- A full target-hardware memory/performance audit. The current 32 MiB table is a planning ceiling, not measured compliance.
+## Bloqueos de ejecución
 
-The eight current area designs are original. This source package does not include commercial Hollow Knight maps or game assets.
+1. Reproducir y diagnosticar el retorno al menú de OPL observado en una PS2 Slim.
+2. Probar la compilación actual en PCSX2.
+3. Confirmar polling del mando, modo de video, renderizado, ritmo de cuadros, cambios de habitación y estabilidad en hardware.
+4. Medir picos reales de RAM EE, VRAM GS, DMA, pila y uso de IOP.
+
+## Trabajo para acercarse a un juego completo
+
+- Pantalla inicial y menús.
+- Formato de habitaciones/recursos y streaming acotado.
+- Sprites animados para jugador, enemigos y efectos.
+- Física, colisiones, cámara y comportamiento de enemigos más completos.
+- Audio y transiciones musicales.
+- Guardado en memory card y manejo de errores.
+- Más áreas, rutas, jefes, progresión y pruebas de juego.
+
+Las áreas actuales son originales y utilizan gráficos provisionales.

@@ -1,37 +1,39 @@
-# Informe de verificación — HKPS2
+# Informe de pruebas — HKPS2
 
-## Pruebas automatizadas aprobadas
+## Compilación automática 94
+
+Commit: `73755c9f071065b608b04a92c4e2dd86bb3f34b4`
+
 - `make test`: PASS.
-- `make test-sanitize` con AddressSanitizer y UndefinedBehaviorSanitizer: PASS.
-- `make size-report`: PASS.
-- Compilación cruzada PS2DEV/gsKit: PASS en GitHub Actions.
-- Compilación PS2 con `-Wall -Wextra -Werror`: PASS.
-- Informe de secciones ELF: PASS.
-- Creación de ISO OPL y validación de cabecera ELF: PASS.
-- Verificación de ISO9660, `SYSTEM.CNF`, entrada `BOOT2` y coincidencia byte a byte entre el ELF de la ISO y el ELF independiente: PASS.
-- Verificación de la carpeta OPL APPS y su `title.cfg`: PASS.
-- Subida del artefacto con ELF, ISO, mapa, reportes, checksums y carpeta APPS: PASS.
+- AddressSanitizer y UndefinedBehaviorSanitizer: PASS.
+- Comprobación de sintaxis de scripts shell, Python y PowerShell: PASS.
+- Compilación PS2DEV/gsKit de juego y diagnóstico con `-Wall -Wextra -Werror`: PASS.
+- Reporte estático ELF: PASS.
+- Generación de ISO de juego y diagnóstico: PASS.
+- Verificación de ISO9660, `SYSTEM.CNF`, entrada `BOOT2`, encabezado ELF32 little-endian MIPS y coincidencia binaria ELF/ISO: PASS.
+- Validación de las carpetas `OPL_APPS` y `title.cfg`: PASS.
+- Subida del artefacto: PASS.
 
-## Tamaños de estructuras con ABI anfitrión
+## Tamaños
+
+Estructuras informadas en el reporte host:
 - `GameState`: 180 bytes.
 - `GameEnemy`: 8 bytes.
 - `GameRoomDefinition`: 84 bytes.
-- Ocho definiciones de zona: 672 bytes.
+- Ocho definiciones de habitación: 672 bytes.
 
-## Tamaño estático medido en ELF PS2
-En el ELF producido por PS2DEV:
-- `.text`: 178,380 bytes.
-- `.data`: 6,136 bytes.
-- `.bss`: 27,488 bytes.
-- Total de secciones estáticas: 212,004 bytes (aprox. 207 KiB).
-- Segmento de carga: 212,320 bytes de memoria.
+Secciones estáticas medidas en el ELF PS2 de la compilación 94:
+- `.text`: 179.340 bytes.
+- `.data`: 6.136 bytes.
+- `.bss`: 27.424 bytes.
+- Total de esas secciones: 212.900 bytes (aprox. 208 KiB).
 
-Esto no incluye el pico de heap/stack, buffers de gsKit/DMA, memoria IOP ni VRAM. No equivale a una medición completa de RAM durante la ejecución.
+No incluyen el pico de heap/pila ni todas las asignaciones de gsKit/DMA; tampoco incluyen RAM IOP ni VRAM GS. No equivalen a una medición completa del consumo durante el juego.
 
-## Pendiente
-- Arranque y prueba de juego en PCSX2.
-- Arranque en PS2 física con OPL.
-- Prueba real de mando, modos de video, estabilidad y rendimiento.
-- Perfil de memoria EE/GS/IOP durante la ejecución.
+## Resultado en hardware conocido
 
-Las compilaciones aprobadas confirman que el código compila, que pasan las pruebas de lógica y sanitización y que se generan ELF e ISO válidos estructuralmente. No demuestran todavía que el juego funcione correctamente en una consola real.
+Una compilación anterior se probó en una PS2 Slim con OPL. Al seleccionar el juego, OPL regresó a la lista y quedó mostrando `Loading config...`. La compilación 94 aún no se probó en la consola. No se ha confirmado una prueba de PCSX2.
+
+## Interpretación
+
+Las pruebas automáticas verifican lógica de juego en el host, sanitización, compilación cruzada y estructura de los archivos. **No prueban el arranque ni el renderizado de la versión completa en PS2.** El fallo observado en OPL sigue abierto y requiere diagnóstico de ejecución.

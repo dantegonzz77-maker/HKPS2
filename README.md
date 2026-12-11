@@ -1,123 +1,72 @@
-# Metroidvania PS2 — adaptation prototype v4
+# Metroidvania PS2 — prototipo v4
 
-**Status: expanded source prototype v4. It is not the complete Hollow Knight game or a finished port. The PS2 ELF and OPL ISO are built by GitHub Actions; neither has been confirmed on the target console yet.**
+**Estado:** el proyecto compila con PS2DEV y genera ELF e ISO verificadas estructuralmente. Una compilación anterior fue probada en una PS2 Slim con OPL y volvió al menú mostrando `Loading config...`; la compilación más reciente aún no ha sido probada en la consola. No es el Hollow Knight comercial completo ni un port terminado.
 
-This project is a separate PS2-side prototype based on the uploaded PS1 source repository. The uploaded project targets PS1 and uses PSoXide APIs; its PS1 executable and runtime cannot be loaded as a native PS2 game. The upload also does not contain the original game's cooked assets or the external PSoXide SDK checkout.
+Este repositorio contiene un prototipo independiente para PS2, basado en una adaptación de una pequeña parte del proyecto fuente de PS1. El original usa un objetivo y APIs de PS1, por lo que su ejecutable no puede cargarse directamente como juego nativo de PS2. El paquete fuente tampoco contiene los recursos comerciales del juego.
 
-This adaptation deliberately uses an **original hooded explorer, original region layouts, original enemies and placeholder art**. It does not include or reproduce Hollow Knight's exact maps, characters, art, music, dialogue or other proprietary game content. The eight areas are new metroidvania-style regions:
+El prototipo utiliza un explorador, áreas, enemigos, nombres y gráficos geométricos originales. No incorpora mapas, personajes, arte, música ni diálogos propietarios de Hollow Knight.
 
-1. Mossway Outpost — opening route and first patrol creature.
-2. Prism Grotto — raised paths and crystal motifs.
-3. Cinder Quarry — split platforms and floor hazards.
-4. Drowned Conservatory — layered walkways and overgrown background.
-5. Inverted Belfry — taller platform route and a tougher patrol enemy.
-6. Frostglass Gallery — a cold, layered crystal route.
-7. Ember Foundry — a second hazard-focused region.
-8. The Quiet Chasm — original guardian encounter and prototype ending.
+## Áreas
 
-## Controls
+1. Mossway Outpost — recorrido inicial y primer enemigo.
+2. Prism Grotto — plataformas elevadas y cristales.
+3. Cinder Quarry — plataformas divididas, peligro del suelo y reliquia de doble salto.
+4. Drowned Conservatory — pasarelas y vegetación.
+5. Inverted Belfry — plataformas altas y reliquia Focus.
+6. Frostglass Gallery — recorrido helado.
+7. Ember Foundry — plataformas y peligro del suelo.
+8. The Quiet Chasm — guardián final y final del prototipo.
 
-- D-pad left/right: move
-- Cross: jump
-- Square: forward slash
-- R1: dash
-- L1: Focus (heals 1 mask by spending 3 Soul after unlocking it)
-- Select: world map
-- Start: pause/resume
-- Walk through a side arch to travel between regions
+## Controles
 
-## Current gameplay slice
+- Cruceta izquierda/derecha: moverse.
+- Cruz: saltar.
+- Cuadrado: ataque frontal.
+- R1: dash.
+- L1: Focus, que recupera una máscara gastando 3 de Soul después de obtener la reliquia.
+- Select: mapa.
+- Start: pausa.
+- Caminar hasta una salida lateral: cambiar de área.
 
-- Eight connected, hand-authored room layouts with up to four platforms each.
-- Fixed-size per-room enemy state, seven patrol enemies and a final guardian.
-- Forward melee attack, capped Soul meter, dash and cooldowns.
-- Double-jump and Focus/healing relics that must be collected in Cinder Quarry and Inverted Belfry.
-- Eight-room world map overlay and small built-in 3x5 bitmap UI font.
-- Floor hazard strip in the quarry area.
-- One collectible Geo cache per area and two fixed ability relic pickups.
-- Room-entry checkpoints and respawn after losing all health.
-- Basic final-guardian victory state.
-- Primitive-based environment art and a tiny shape HUD; no large texture atlases or font assets.
+## Funciones implementadas
 
-The maps and assets are original placeholders, not extracted from Hollow Knight. This is important both for licensing and because the uploaded PS1 ZIP does not contain the game assets required to reconstruct the original campaign.
+- Ocho habitaciones originales conectadas.
+- Movimiento, salto, doble salto desbloqueable, dash y combate básico.
+- Siete enemigos patrulleros y un guardián final.
+- Soul, curación Focus, Geo y reliquias.
+- Puntos de control, reaparición y mapa del mundo.
+- Gráficos provisionales dibujados con primitivas de gsKit.
 
-## 32 MiB EE RAM ceiling
+## Memoria
 
-The hard design ceiling is 32 MiB of Emotion Engine main RAM. GS VRAM (4 MiB) and IOP RAM are physically separate pools and are tracked independently. The simulation uses fixed-size structs and static room data; the game logic performs no `malloc`/`free` allocations. The renderer uses gsKit primitives rather than loading full-screen textures.
+La RAM principal del Emotion Engine tiene un límite físico de 32 MiB. El presupuesto de 16 MiB reservado y el margen restante son límites de diseño, no mediciones del consumo máximo durante el juego. La compilación 94 midió 179.340 bytes de `.text`, 6.136 de `.data` y 27.424 de `.bss` (212.900 bytes en total para esas secciones). Esto no incluye el máximo de pila/heap ni todas las asignaciones de gsKit/DMA. Hace falta medir el uso real durante la ejecución.
 
-The budget reservations add up to 16 MiB, leaving a 16 MiB unassigned safety margin. These are **design ceilings, not measured peak usage**. The PS2SDK/gsKit executable is compiled by the repository's GitHub Actions workflow, but SDK, DMA, stack, and graphics allocations still need runtime measurement on PCSX2 and real hardware. See [MEMORY_BUDGET.md](MEMORY_BUDGET.md).
+## Pruebas automatizadas y compilación
 
-Compile-time guards in `src/memory_budget.h` and `src/game.c` reject reservation overrun, oversized game state, or oversized static room definitions.
+El flujo de GitHub Actions ejecuta:
+- Pruebas de lógica con GCC.
+- AddressSanitizer y UndefinedBehaviorSanitizer.
+- Comprobaciones de sintaxis de scripts.
+- Compilación cruzada PS2DEV/gsKit con `-Wall -Wextra -Werror`.
+- Generación y verificación estructural de la ISO del juego y de la ISO de diagnóstico.
 
-## Host tests
+La compilación 94 pasó todos esos pasos. **Eso no prueba que el juego arranque en una PS2.** Aún falta probar esta compilación en PCSX2 y en la consola física.
 
-No PS2 toolchain is needed for the simulation tests:
+## ISO para OPL
 
-```sh
-make test
+El script `tools/make_iso.sh` coloca el ejecutable dentro de la ISO como `HKPS_000.01` y crea `SYSTEM.CNF` con la entrada:
+
+```
+BOOT2 = cdrom0:\\HKPS_000.01;1
 ```
 
-The tests cover movement, jumping, platform landing, double-jump unlock/recharge, slash direction/range, vertical enemy collisions, enemy patrol bounds in all eight rooms, directional dash, Soul limits, Focus healing and its cooldown, map pause behavior, room geometry, left/right room transitions, Geo/relic pickups, hazards, checkpoint respawn and the final encounter. They pass with GCC warnings-as-errors and with AddressSanitizer/UndefinedBehaviorSanitizer in the development environment.
+El archivo ISO generado por CI se llama `HKPS2.iso`; el nombre externo del archivo puede cambiarse sin cambiar el nombre interno usado por `SYSTEM.CNF`. La verificación automática confirma ISO9660, los archivos de arranque, el encabezado ELF MIPS y la coincidencia entre el ELF incluido y el ELF independiente.
 
-Run `make size-report` to inspect the host-side size of the fixed game-state and room data structures.
+## Trabajo pendiente
 
-## PS2 build prerequisites
+- Diagnosticar el regreso al menú de OPL en la PS2 Slim.
+- Probar arranque, mando, video, renderizado y estabilidad en PCSX2 y hardware.
+- Medir picos reales de RAM EE, GS VRAM, DMA, pila e IOP.
+- Incorporar audio, guardado, menús, animaciones y una campaña original más completa.
 
-Install PS2DEV/PS2SDK and gsKit. Upstream documentation:
-
-- PS2SDK: <https://ps2dev.github.io/ps2sdk/>
-- gsKit: <https://github.com/ps2dev/gsKit>
-- PS2SDK sample makefile reference: <https://github.com/ps2dev/ps2sdk/blob/master/samples/Makefile.eeglobal_sample>
-
-Set these variables in the shell used for building:
-
-```sh
-export PS2DEV=/path/to/ps2dev
-export PS2SDK="$PS2DEV/ps2sdk"
-export GSKIT="$PS2DEV/gsKit"
-export PATH="$PS2DEV/bin:$PS2SDK/bin:$PATH"
-```
-
-Then run:
-
-```sh
-make
-```
-
-Expected output: `build/HKPS2.ELF`. The repository's GitHub Actions workflow also compiles against the PS2DEV container and packages `HKPS2.iso`. A successful automated build verifies compilation and packaging, not boot or performance on a physical PS2.
-
-## ISO for OPL
-
-Only after a successful PS2 ELF build, install `xorriso`, `genisoimage`, or `mkisofs` and run:
-
-```sh
-make iso
-```
-
-This stages `BOOT.ELF`, writes `SYSTEM.CNF`, and creates `build/HKPS2.iso`. The ISO target refuses to run without the ELF. Any ISO must be tested in PCSX2 and then on the target PS2/OPL setup. The workflow publishes the ELF, ISO and map file as a downloadable build artifact.
-
-## Known unfinished work
-
-- Runtime rendering, controller, performance and compatibility tests in PCSX2 and on hardware.
-- Actual audio/music pipeline and saved settings.
-- Full animation/state machine, visual effects, title/options menus and polished combat.
-- Disc data pack format and bounded room streaming for a larger campaign.
-- Profiling peak EE RAM, GS VRAM, DMA and IOP/audio use on target hardware.
-- More original rooms, enemy types, boss phases, audio, save data and progression abilities.
-
-## License
-
-The uploaded parent repository declares GPL-2.0-or-later. Keep its license and copyright notices when redistributing modified source. PS2SDK and gsKit are separate projects with their own licenses; consult their upstream notices when packaging them. This prototype does not bundle either SDK or proprietary Hollow Knight content.
-
-## Build automation added in this package
-
-See [PS2_BUILD_GUIDE.md](PS2_BUILD_GUIDE.md) for the Docker and GitHub Actions build routes. The package includes:
-
-- `tools/build_ps2_docker.sh` — Linux/macOS shell build via the official PS2DEV container.
-- `tools/build_ps2_docker.ps1` — Windows PowerShell helper for Docker Desktop.
-- `.github/workflows/ps2-build.yml` — GitHub Actions workflow that builds the PS2 ELF and OPL ISO, reports static ELF size and publishes checksums.
-- `tools/make_iso.sh` — accepts xorriso/genisoimage/mkisofs and validates the ELF header before ISO creation.
-- `make test-sanitize` — host-side AddressSanitizer/UndefinedBehaviorSanitizer test.
-- `make ee-memory-report` — reports static ELF sections when a PS2 cross-size tool is available.
-
-The automation runs in GitHub Actions using the PS2DEV container. Its artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, a static ELF size report, ISO boot verification report, SHA-256 checksums and a ready-to-copy `OPL_APPS/HKPS2/` folder with `title.cfg`. A successful CI run confirms compilation and packaging, but real-console compatibility remains unverified until tested on hardware.
+Consulta `PS2_BUILD_GUIDE.md`, `STATUS.md` y `TEST_REPORT.md` para el estado y los pasos de compilación.

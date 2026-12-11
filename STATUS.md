@@ -1,32 +1,36 @@
-# Project status — HKPS2 prototype v4 + automated PS2 build
+# Estado del proyecto — HKPS2 prototipo v4
 
-## Implemented in source
-- Eight original single-screen areas connected by left/right transitions.
-- Primitive-based placeholder graphics and a compact built-in font.
-- Movement, jumping, double jump, dash, melee attacks and health.
-- Soul meter and Focus healing after collecting its relic.
-- Seven patrol enemies and one final guardian with a second phase.
-- Geo caches, ability relics, checkpoints, respawn and a world-map overlay.
-- Fixed-size gameplay state; game logic does not allocate heap memory.
-- ISO packaging validates the ELF header and creates `SYSTEM.CNF` plus `BOOT.ELF`.
+## Implementado
+- Ocho habitaciones originales conectadas.
+- Gráficos provisionales con primitivas gsKit.
+- Movimiento, salto, doble salto desbloqueable, dash, ataque y vida.
+- Enemigos patrulleros y guardián final.
+- Soul, Focus, Geo, reliquias, puntos de control, reaparición y mapa.
 
-## Verified in GitHub Actions
-Latest fully successful build used the PS2DEV container and strict project warnings:
-- Host gameplay tests: PASS.
-- AddressSanitizer + UndefinedBehaviorSanitizer: PASS.
-- Host structure size report: PASS.
-- PS2 cross-compile with `-Wall -Wextra -Werror`: PASS.
-- PS2 ELF static section report: PASS.
-- OPL ISO creation and ELF header validation: PASS.
-- Artifact upload: PASS.
+## Última compilación automática
 
-The build artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, an ELF size report, ISO boot verification, SHA-256 checksums and a ready-to-copy `OPL_APPS/HKPS2/` folder.
+Compilación 94, commit `73755c9f071065b608b04a92c4e2dd86bb3f34b4`:
+- Pruebas de lógica: PASS.
+- AddressSanitizer y UndefinedBehaviorSanitizer: PASS.
+- Compilación cruzada PS2DEV/gsKit con `-Wall -Wextra -Werror`: PASS.
+- ELF de juego y ELF de diagnóstico: generados.
+- ISO de juego y de diagnóstico: generadas y verificadas estructuralmente.
+- Artefacto de CI: subido correctamente.
 
-## Still needs target testing
-- Boot in PCSX2, then on the physical PS2 using OPL.
-- Confirm controller response, video mode, rendering, room transitions and stability.
-- Measure runtime peak EE RAM, stack use, gsKit/DMA allocations and GS VRAM use.
-- Audio, memory-card saves, final animation, title/options menus, polished combat, scrolling maps and a complete commercial-game campaign are not implemented.
+La modificación de esta compilación carga los módulos IOP ROM `SIO2MAN` y `PADMAN` antes de inicializar `libpad`.
 
-## Scope
-This is an original metroidvania prototype for PS2, not a complete conversion of Hollow Knight or the uploaded PS1 project. It uses original placeholder art, areas, enemies and names and does not bundle proprietary Hollow Knight content.
+## Prueba real conocida
+
+Una compilación anterior del juego, probada en una PS2 Slim mediante OPL, no inició: OPL regresó al menú y quedó mostrando `Loading config...`. La compilación 94 aún no se probó en la consola. No hay una prueba de PCSX2 confirmada.
+
+La compilación automatizada comprueba que el código compila y que los archivos están estructurados correctamente; no demuestra que el juego funcione en hardware.
+
+## Pendiente
+- Diagnosticar el retorno al menú de OPL.
+- Probar la nueva compilación en PCSX2 y PS2.
+- Confirmar respuesta del mando, modo de video, renderizado, transiciones y estabilidad.
+- Medir la memoria máxima real EE/GS/IOP, pila, heap y DMA.
+- Implementar audio, guardado, menús, animaciones y más contenido original.
+
+## Alcance
+Es un prototipo original de metroidvania para PS2, no una conversión completa del juego comercial Hollow Knight ni del proyecto de PS1.

@@ -1,56 +1,46 @@
-# Build guide: PS2 test build
+# Guía de compilación: prototipo PS2
 
-This repository contains an original metroidvania prototype for PS2, not a finished Hollow Knight conversion. GitHub Actions builds the PS2 ELF and OPL ISO with the PS2DEV toolchain and gsKit.
+El repositorio compila un prototipo original de metroidvania para PS2 con PS2DEV y gsKit. No es un port completo de Hollow Knight.
 
-## Fast route with Docker
+## Compilar con Docker
 
-1. Install Docker Desktop or Docker Engine.
-2. Open a terminal in the project folder.
-3. On Linux, macOS or WSL, run `sh tools/build_ps2_docker.sh`. It runs host tests and sanitizers, builds the PS2 ELF, reports static ELF sections and creates the ISO if an ISO authoring tool is installed on the host.
-4. On Windows PowerShell, run `.\tools\build_ps2_docker.ps1`. It builds and reports the ELF; create the ISO from WSL using `sh tools/make_iso.sh build/HKPS2.ELF`.
+Desde la carpeta del proyecto:
 
-The helpers use the official `ps2dev/ps2dev:latest` development image. They stop with an error rather than creating a fake ELF if the toolchain or required files are missing.
+- Linux, macOS o WSL: `sh tools/build_ps2_docker.sh`
+- Windows PowerShell: `.\tools\build_ps2_docker.ps1`
 
-## CI route (no local PS2 toolchain)
-
-1. Push the project, including `.github/workflows/ps2-build.yml`, to a GitHub repository.
-2. Open the repository's **Actions** tab and select **PS2 build**.
-3. After a successful run, download the artifact named `HKPS2-test-build`. It contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, `HKPS2-size.txt`, `ISO-VERIFY.txt`, `SHA256SUMS.txt` and the ready-to-copy `OPL_APPS/HKPS2/` folder.
-
-For direct OPL APPS launching, copy the folder `OPL_APPS/HKPS2` from the artifact into the USB drive's `APPS/` folder. The final layout is `PENDRIVE/APPS/HKPS2/HKPS2.ELF` plus `title.cfg`.
-
-After extracting the artifact, run:
-
-```sh
-sha256sum -c SHA256SUMS.txt
-```
-
-Both the ELF and ISO should report `OK`.
-
-## Manual PS2DEV setup
-
-Set these environment variables to match your installation:
-
-```sh
-export PS2DEV=/usr/local/ps2dev
-export PS2SDK=$PS2DEV/ps2sdk
-export GSKIT=$PS2DEV/gsKit
-export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
-make clean all
-```
-
-After a successful ELF build, install `xorriso`, `genisoimage` or `mkisofs`, then run:
+Los scripts ejecutan las pruebas de lógica y construyen `build/HKPS2.ELF`. Para generar una ISO, instalá `genisoimage`, `mkisofs` o `xorriso` en el entorno POSIX y ejecutá:
 
 ```sh
 sh tools/make_iso.sh build/HKPS2.ELF
 ```
 
-The ISO script validates that `BOOT.ELF` is a 32-bit little-endian MIPS `ET_EXEC` before creating a disc image containing `SYSTEM.CNF` and `BOOT.ELF`. It refuses host executables, dummy files and arbitrary data.
+## Compilación mediante GitHub Actions
 
-## What success means
+El flujo activo está en `.github/workflows/ps2-build.yml`. Se ejecuta al hacer push a `main`/ `master` o manualmente desde Actions. Al terminar correctamente, descarga el artefacto `HKPS2-diagnostic-test-build`.
 
-A successful automated build confirms that the source compiled with the PS2DEV toolchain, the ELF header is valid for a 32-bit little-endian MIPS executable, and the ISO contains the expected boot files. It does **not** prove that the game runs correctly. Test in PCSX2 first, then on a physical PS2 with OPL. Controller response, video mode, rendering, stability, performance and runtime memory still need testing.
+Incluye:
+- `HKPS2.ELF` y `HKPS2.iso`: juego.
+- `HKPS2-DIAG.ELF` y `HKPS2-DIAG.iso`: prueba de inicio y renderizado.
+- Mapa del enlazador, reporte de tamaño, verificaciones ISO, checksums y carpetas `OPL_APPS`.
 
-## 32 MiB memory target
+## Archivos internos de la ISO
 
-The current PS2 ELF has about 207 KiB of static sections (`.text`, `.data` and `.bss`). This is a static baseline, not peak runtime memory. It excludes stack high-water, heap use, gsKit/DMA buffers and other runtime allocations. Profile the compiled ELF and runtime allocations in PCSX2 and on hardware before claiming full 32 MiB compliance.
+El script `tools/make_iso.sh` copia el ELF de juego como `HKPS_000.01` (sin extensión) en la raíz de la ISO y genera `SYSTEM.CNF` con:
+
+```
+BOOT2 = cdrom0:\\HKPS_000.01;1
+VER = 1.00
+```
+
+Por lo tanto, `HKPS2.iso` es el nombre externo de la imagen; `HKPS_000.01` es el nombre interno que utiliza la configuración de arranque.
+
+## Estado de validación
+
+La compilación 94 terminó correctamente: pruebas host, sanitizadores, compilación PS2DEV con advertencias como errores, generación de las dos ISO y validación estructural. Una versión anterior del juego volvió al menú de OPL en una PS2 Slim mostrando `Loading config...`. La compilación 94 todavía no ha sido probada en esa consola.
+
+Una ISO estructuralmente válida y un ELF que compila no garantizan que el juego arranque. Probá primero en PCSX2 y luego en la consola. Para investigar un fallo de inicio, usá la ISO de diagnóstico para separar problemas del arranque/gráficos de problemas específicos del juego.
+
+## Presupuesto de memoria
+
+El reporte de CI mide las secciones estáticas del ELF; no representa el máximo consumo durante la ejecución. La pila, heap, buffers de gsKit/DMA, RAM IOP y VRAM GS requieren mediciones de ejecución. Consultá `MEMORY_BUDGET.md`.
