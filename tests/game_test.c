@@ -231,15 +231,17 @@ int main(void)
     assert((game.abilities & GAME_ABILITY_FOCUS) != 0);
     assert(game.ability_collected[4] == 1);
 
-    /* Focus heals by spending soul, once its relic is unlocked. */
+    /* Focus unlocks only after reaching the Belfry relic on its platform. */
+    game_init(&game);
     game.room_index = 3;
     game.player_x = 590.0f;
     game_update(&game, &(GameInput){0, 1, 0, 0, 0, 0, 0, 0});
     assert(game.room_index == 4);
     assert((game.abilities & GAME_ABILITY_FOCUS) == 0);
     game.enemies[4].hp = 0;
-    game.player_x = game_rooms[4].relic_x - 14.0f;
-    game.player_y = 364.0f;
+    game.player_x = 520.0f;
+    game.player_y = 276.0f;
+    game.grounded = 1;
     game_update(&game, &(GameInput){0, 0, 0, 0, 0, 0, 0, 0});
     assert((game.abilities & GAME_ABILITY_FOCUS) != 0);
     assert(game.ability_collected[4] == 1);
