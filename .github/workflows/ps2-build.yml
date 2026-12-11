@@ -1,3 +1,4 @@
+
 name: PS2 build
 
 "on":
@@ -33,6 +34,8 @@ jobs:
             sh -c '
               set -eu
 
+              apk add --no-cache make
+
               export PS2DEV="${PS2DEV:-/usr/local/ps2dev}"
               export PS2SDK="${PS2SDK:-$PS2DEV/ps2sdk}"
               export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
@@ -45,11 +48,10 @@ jobs:
               make -j2 all
             '
 
-      - name: Fix permissions and create ISO
+      - name: Create OPL disc image
         run: |
+          test -f build/HKPS2.ELF
           sudo chown -R "$USER":"$USER" build
-          mkdir -p build
-          chmod +x tools/make_iso.sh
           sh tools/make_iso.sh build/HKPS2.ELF
 
       - name: Upload ELF, ISO and map
