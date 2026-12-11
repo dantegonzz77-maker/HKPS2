@@ -52,7 +52,7 @@ jobs:
 
               make clean
               make -j2 all
-              make ee-memory-report
+              sh tools/ee_size_report.sh build/HKPS2.ELF
             '
 
       - name: Create OPL disc image
