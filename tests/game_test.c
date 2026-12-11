@@ -255,6 +255,34 @@ int main(void)
         assert(game.frame_count == frame_before);
     }
 
+
+    /* Corrupt room indices must never index beyond the room/enemy arrays. */
+    game_init(&game);
+    game.room_index = GAME_ROOM_COUNT;
+    {
+        uint32_t frame_before = game.frame_count;
+        game_update(&game, &input);
+        assert(game.frame_count == frame_before);
+        assert(game.room_index == GAME_ROOM_COUNT);
+    }
+
+    /* Enemy contact and slash damage require vertical overlap, not X alone. */
+    game_init(&game);
+    game.player_x = 420.0f;
+    game.player_y = 250.0f;
+    game.enemies[0].x = 438.0f;
+    game_update(&game, &(GameInput){0, 0, 0, 0, 0, 0, 0, 0});
+    assert(game.player_hp == 5);
+
+    game_init(&game);
+    game.player_x = 390.0f;
+    game.player_y = 250.0f;
+    game.player_facing = 1;
+    input = no_input();
+    input.slash_pressed = 1;
+    game_update(&game, &input);
+    assert(game.enemies[0].hp == 4);
+
     puts("PS2 adaptation gameplay tests: PASS");
     return 0;
 }
