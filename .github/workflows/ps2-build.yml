@@ -1,4 +1,3 @@
-
 name: PS2 build
 
 "on":
@@ -41,7 +40,7 @@ jobs:
                   apt-get update
                   apt-get install -y make
                 else
-                  echo "Cannot install make: package manager not found"
+                  echo "ERROR: No se encuentra make ni un gestor de paquetes."
                   exit 1
                 fi
               fi
@@ -59,7 +58,9 @@ jobs:
             '
 
       - name: Create validated OPL disc image
-        run: ./tools/make_iso.sh build/HKPS2.ELF
+        run: |
+          chmod +x tools/make_iso.sh
+          sh tools/make_iso.sh build/HKPS2.ELF
 
       - name: Upload ELF, ISO and map
         uses: actions/upload-artifact@v4
