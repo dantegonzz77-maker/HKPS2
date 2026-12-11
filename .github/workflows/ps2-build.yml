@@ -27,6 +27,7 @@ jobs:
       - name: Compile PS2 ELF in PS2DEV container
         run: |
           docker run --rm \
+            --user "$(id -u):$(id -g)" \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
             ps2dev/ps2dev:latest \
@@ -40,7 +41,7 @@ jobs:
                   apt-get update
                   apt-get install -y make
                 else
-                  echo "ERROR: No se encuentra make ni un gestor de paquetes."
+                  echo "ERROR: No se encuentra make."
                   exit 1
                 fi
               fi
@@ -59,6 +60,8 @@ jobs:
 
       - name: Create validated OPL disc image
         run: |
+          mkdir -p build
+          chmod -R u+rwX build
           chmod +x tools/make_iso.sh
           sh tools/make_iso.sh build/HKPS2.ELF
 
