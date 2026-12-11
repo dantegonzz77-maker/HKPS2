@@ -8,7 +8,9 @@
 - Compilación PS2 con `-Wall -Wextra -Werror`: PASS.
 - Informe de secciones ELF: PASS.
 - Creación de ISO OPL y validación de cabecera ELF: PASS.
-- Verificación de ISO9660, `SYSTEM.CNF`, entrada `BOOT2` y coincidencia byte a byte entre el ELF de la ISO y el ELF independiente: PASS.\n- Verificación de la carpeta OPL APPS y su `title.cfg`: PASS.\n- Subida del artefacto con ELF, ISO, mapa, reportes, checksums y carpeta APPS: PASS.
+- Verificación de ISO9660, `SYSTEM.CNF`, entrada `BOOT2` y coincidencia byte a byte entre el ELF de la ISO y el ELF independiente: PASS.
+- Verificación de la carpeta OPL APPS y su `title.cfg`: PASS.
+- Subida del artefacto con ELF, ISO, mapa, reportes, checksums y carpeta APPS: PASS.
 
 ## Tamaños de estructuras con ABI anfitrión
 - `GameState`: 180 bytes.
