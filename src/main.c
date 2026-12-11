@@ -93,6 +93,13 @@ int main(int argc, char *argv[])
     if (gs == NULL)
         return 1;
 
+    /*
+     * Match the documented gsKit setup used by its PS2 examples.
+     * The prototype is 2D-only, so explicitly disable the Z buffer.
+     */
+    gs->PSM = GS_PSM_CT24;
+    gs->PSMZ = GS_PSMZ_16S;
+    gs->ZBuffering = GS_SETTING_OFF;
     gs->PrimAlphaEnable = GS_SETTING_ON;
 
     dmaKit_init(
@@ -107,6 +114,8 @@ int main(int argc, char *argv[])
     dmaKit_chan_init(DMA_CHANNEL_GIF);
     gsKit_init_screen(gs);
     gsKit_mode_switch(gs, GS_ONESHOT);
+    gsKit_set_primalpha(gs, GS_BLEND_BACK2FRONT, 0);
+    gsKit_set_test(gs, GS_ZTEST_OFF);
 
     game_init(&game);
 
@@ -125,8 +134,13 @@ int main(int argc, char *argv[])
         game_update(&game, &input);
         game_render(gs, &game);
 
-        gsKit_queue_exec(gs);
+        /*
+         * gsKit's documented one-shot loop waits for the display flip
+         * before submitting the queued frame. Keep this ordering consistent
+         * with the upstream gsKit examples.
+         */
         gsKit_sync_flip(gs);
+        gsKit_queue_exec(gs);
     }
 
     return 0;
