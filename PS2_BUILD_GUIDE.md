@@ -17,6 +17,8 @@ The helpers use the official `ps2dev/ps2dev:latest` development image. They stop
 2. Open the repository's **Actions** tab and select **PS2 build**.
 3. After a successful run, download the artifact named `HKPS2-test-build`. It contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, `HKPS2-size.txt` and `SHA256SUMS.txt`.
 
+For direct OPL APPS launching, copy the folder `OPL_APPS/HKPS2` from the artifact into the USB drive's `APPS/` folder. The final layout is `PENDRIVE/APPS/HKPS2/HKPS2.ELF` plus `title.cfg`.
+
 After extracting the artifact, run:
 
 ```sh
