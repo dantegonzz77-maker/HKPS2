@@ -60,8 +60,8 @@ fi
 
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-cp "$ELF_PATH" "$STAGE/BOOT.ELF"
-printf 'BOOT2 = cdrom0:\\BOOT.ELF;1\r\nVER = 1.00\r\n' > "$STAGE/SYSTEM.CNF"
+cp "$ELF_PATH" "$STAGE/HKPS_000.01"
+printf 'BOOT2 = cdrom0:\\HKPS_000.01;1\r\nVER = 1.00\r\n' > "$STAGE/SYSTEM.CNF"
 
 set -- -o "$OUTPUT" -V HKPS2 -sysid PLAYSTATION \
   -A HKPS2 -publisher 'PS2 homebrew prototype' -iso-level 1 -l "$STAGE"
