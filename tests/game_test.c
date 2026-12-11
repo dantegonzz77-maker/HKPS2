@@ -28,8 +28,23 @@ int main(void)
     assert(GAME_ROOM_COUNT == 8);
     for (i = 0; i < GAME_ROOM_COUNT; ++i) {
         assert(game.enemies[i].hp == game_rooms[i].enemy_hp);
+        int p;
         assert(game_rooms[i].enemy_min < game_rooms[i].enemy_max);
+        assert(game_rooms[i].enemy_start >= game_rooms[i].enemy_min);
+        assert(game_rooms[i].enemy_start <= game_rooms[i].enemy_max);
         assert(game_rooms[i].geo_x >= 24.0f && game_rooms[i].geo_x <= 616.0f);
+        if (game_rooms[i].hazard_width > 0.0f) {
+            assert(game_rooms[i].hazard_x >= 24.0f);
+            assert(game_rooms[i].hazard_x + game_rooms[i].hazard_width <= 616.0f);
+        }
+        for (p = 0; p < GAME_PLATFORM_MAX; ++p) {
+            const GamePlatform *platform = &game_rooms[i].platforms[p];
+            if (platform->width > 0.0f) {
+                assert(platform->x >= 24.0f);
+                assert(platform->x + platform->width <= 616.0f);
+                assert(platform->y > 0.0f && platform->y < 410.0f);
+            }
+        }
     }
 
     start_x = game.player_x;
@@ -255,6 +270,18 @@ int main(void)
         assert(game.frame_count == frame_before);
     }
 
+
+    /* A dash must also protect against the room's floor hazard. */
+    game_init(&game);
+    game.room_index = 2;
+    game.checkpoint_room = 2;
+    game.player_x = 360.0f;
+    game.player_y = 364.0f;
+    game.enemies[2].x = 550.0f;
+    input = no_input();
+    input.dash_pressed = 1;
+    game_update(&game, &input);
+    assert(game.player_hp == 5);
 
     /* Corrupt room indices must never index beyond the room/enemy arrays. */
     game_init(&game);
