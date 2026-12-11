@@ -31,8 +31,8 @@ docker run --rm \
   '
 
 if command -v xorriso >/dev/null 2>&1 || command -v genisoimage >/dev/null 2>&1 || command -v mkisofs >/dev/null 2>&1; then
-  "$SCRIPT_DIR/make_iso.sh" "$ROOT/build/HKPS2.ELF"
+  sh "$SCRIPT_DIR/make_iso.sh" "$ROOT/build/HKPS2.ELF"
 else
   echo "ELF build completed. ISO step skipped: install xorriso, genisoimage, or mkisofs on the host and run:" >&2
-  echo "  $SCRIPT_DIR/make_iso.sh $ROOT/build/HKPS2.ELF" >&2
+  echo "  sh $SCRIPT_DIR/make_iso.sh $ROOT/build/HKPS2.ELF" >&2
 fi
