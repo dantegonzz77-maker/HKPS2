@@ -37,7 +37,7 @@ make clean all
 After a successful ELF build, install an ISO authoring program and run:
 
 ```sh
-./tools/make_iso.sh build/HKPS2.ELF
+sh tools/make_iso.sh build/HKPS2.ELF
 ```
 
 The ISO script validates that `BOOT.ELF` is a 32-bit little-endian MIPS executable before creating the disc image. It refuses host executables, dummy files, and arbitrary data.
