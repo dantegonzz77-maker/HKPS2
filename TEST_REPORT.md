@@ -18,10 +18,10 @@
 
 ## Tamaño estático medido en ELF PS2
 En el ELF producido por PS2DEV:
-- `.text`: 178,364 bytes.
+- `.text`: 178,380 bytes.
 - `.data`: 6,136 bytes.
 - `.bss`: 27,488 bytes.
-- Total de secciones estáticas: 211,988 bytes (aprox. 207 KiB).
+- Total de secciones estáticas: 212,004 bytes (aprox. 207 KiB).
 - Segmento de carga: 212,320 bytes de memoria.
 
 Esto no incluye el pico de heap/stack, buffers de gsKit/DMA, memoria IOP ni VRAM. No equivale a una medición completa de RAM durante la ejecución.
