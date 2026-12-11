@@ -1,5 +1,6 @@
 #include <kernel.h>
 #include <sifrpc.h>
+#include <loadfile.h>
 #include <libpad.h>
 #include <gsKit.h>
 #include <dmaKit.h>
@@ -29,7 +30,6 @@ static GameInput poll_game_input(void)
 
     /* Only consume a complete, stable controller report. */
     if (state != PAD_STATE_STABLE) {
-        /* Do not retain stale edge-detection state across disconnects. */
         previous_buttons = 0;
         return input;
     }
@@ -42,37 +42,28 @@ static GameInput poll_game_input(void)
     /* PS2 libpad reports a pressed button as a cleared bit. */
     held = (uint16_t)(~buttons.btns);
 
-    /* Movement is continuous while the direction is held. */
     input.left = (held & PAD_LEFT) != 0;
     input.right = (held & PAD_RIGHT) != 0;
-
-    /* Actions trigger once on the transition from released to pressed. */
     input.jump_pressed =
         ((held & PAD_CROSS) != 0) &&
         ((previous_buttons & PAD_CROSS) == 0);
-
     input.slash_pressed =
         ((held & PAD_SQUARE) != 0) &&
         ((previous_buttons & PAD_SQUARE) == 0);
-
     input.pause_pressed =
         ((held & PAD_START) != 0) &&
         ((previous_buttons & PAD_START) == 0);
-
     input.dash_pressed =
         ((held & PAD_R1) != 0) &&
         ((previous_buttons & PAD_R1) == 0);
-
     input.heal_pressed =
         ((held & PAD_L1) != 0) &&
         ((previous_buttons & PAD_L1) == 0);
-
     input.map_pressed =
         ((held & PAD_SELECT) != 0) &&
         ((previous_buttons & PAD_SELECT) == 0);
 
     previous_buttons = held;
-
     return input;
 }
 
@@ -80,23 +71,27 @@ int main(int argc, char *argv[])
 {
     GSGLOBAL *gs;
     GameState game;
-    int pad_initialized;
 
     (void)argc;
     (void)argv;
 
-    /* Initialize the PS2 RPC layer before using gsKit or libpad. */
+    /* Initialize the PS2 RPC layer before using gsKit or IOP modules. */
     SifInitRpc(0);
+
+    /*
+     * libpad depends on the SIO2 and PAD IOP modules. OPL does not
+     * guarantee that both are already resident, so load the ROM copies
+     * explicitly before calling padInit. Rendering remains independent
+     * of controller availability if either module cannot be loaded.
+     */
+    SifLoadModule("rom0:SIO2MAN", 0, NULL);
+    SifLoadModule("rom0:PADMAN", 0, NULL);
 
     /* Initialize video first so a missing controller cannot prevent output. */
     gs = gsKit_init_global();
     if (gs == NULL)
         return 1;
 
-    /*
-     * Match the documented gsKit setup used by its PS2 examples.
-     * The prototype is 2D-only, so explicitly disable the Z buffer.
-     */
     gs->PSM = GS_PSM_CT24;
     gs->PSMZ = GS_PSMZ_16S;
     gs->ZBuffering = GS_SETTING_OFF;
@@ -119,11 +114,8 @@ int main(int argc, char *argv[])
 
     game_init(&game);
 
-    /* Controller input is optional; graphics and gameplay still run without it. */
-    pad_initialized = padInit(0);
-    if (pad_initialized == 1) {
+    if (padInit(0) == 1)
         pad_ready = (padPortOpen(0, 0, pad_buffer) != 0);
-    }
 
     for (;;) {
         GameInput input = poll_game_input();
@@ -134,12 +126,7 @@ int main(int argc, char *argv[])
         game_update(&game, &input);
         game_render(gs, &game);
 
-        /*
-         * Submit the queued GIF/DMA work first, then wait for the display
-         * flip. This is the order used by the upstream gsKit one-shot
-         * examples; flipping before queue_exec can leave the frame queue
-         * unsent and make OPL appear to return to its menu.
-         */
+        /* Submit queued GIF/DMA work before waiting for the display flip. */
         gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
     }
