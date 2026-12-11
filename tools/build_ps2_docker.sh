@@ -12,6 +12,7 @@ fi
 
 cd "$ROOT"
 make test
+make test-sanitize
 
 echo "Building with official PS2DEV container image: $IMAGE"
 docker run --rm \
@@ -20,6 +21,7 @@ docker run --rm \
   "$IMAGE" \
   bash -lc '
     set -eu
+    apk add --no-cache make
     export PS2DEV="${PS2DEV:-/usr/local/ps2dev}"
     export PS2SDK="${PS2SDK:-$PS2DEV/ps2sdk}"
     export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
@@ -28,6 +30,7 @@ docker run --rm \
     test -f "$GSKIT/include/gsKit.h" || { echo "gsKit headers not found under $GSKIT" >&2; exit 2; }
     make clean
     make -j2 all
+    sh tools/ee_size_report.sh build/HKPS2.ELF
   '
 
 if command -v xorriso >/dev/null 2>&1 || command -v genisoimage >/dev/null 2>&1 || command -v mkisofs >/dev/null 2>&1; then
