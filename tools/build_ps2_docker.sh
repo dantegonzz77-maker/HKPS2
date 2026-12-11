@@ -19,7 +19,7 @@ docker run --rm \
   -v "$ROOT:/work" \
   -w /work \
   "$IMAGE" \
-  bash -lc '
+  sh -c '
     set -eu
     apk add --no-cache make
     export PS2DEV="${PS2DEV:-/usr/local/ps2dev}"
