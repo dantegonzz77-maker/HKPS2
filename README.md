@@ -120,4 +120,4 @@ See [PS2_BUILD_GUIDE.md](PS2_BUILD_GUIDE.md) for the Docker and GitHub Actions b
 - `make test-sanitize` — host-side AddressSanitizer/UndefinedBehaviorSanitizer test.
 - `make ee-memory-report` — reports static ELF sections when a PS2 cross-size tool is available.
 
-The automation runs in GitHub Actions using the PS2DEV container. Its artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, a static ELF size report and SHA-256 checksums. A successful CI run confirms compilation and packaging, but real-console compatibility remains unverified until tested on hardware.
+The automation runs in GitHub Actions using the PS2DEV container. Its artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, a static ELF size report, SHA-256 checksums and a ready-to-copy `OPL_APPS/HKPS2/` folder with `title.cfg`. A successful CI run confirms compilation and packaging, but real-console compatibility remains unverified until tested on hardware.
