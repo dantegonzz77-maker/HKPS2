@@ -26,6 +26,9 @@ else
 include $(PS2SDK)/samples/Makefile.pref
 include $(PS2SDK)/samples/Makefile.eeglobal
 
+# Treat project warnings as errors in the real PS2 cross-compile too.
+EE_CFLAGS += -Wextra -Werror
+
 all: check-ps2-env $(EE_BIN)
 
 check-ps2-env:
