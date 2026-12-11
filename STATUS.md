@@ -20,7 +20,7 @@ Latest fully successful build used the PS2DEV container and strict project warni
 - OPL ISO creation and ELF header validation: PASS.
 - Artifact upload: PASS.
 
-The build artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, an ELF size report and SHA-256 checksums.
+The build artifact contains `HKPS2.ELF`, `HKPS2.iso`, `HKPS2.map`, an ELF size report, ISO boot verification, SHA-256 checksums and a ready-to-copy `OPL_APPS/HKPS2/` folder.
 
 ## Still needs target testing
 - Boot in PCSX2, then on the physical PS2 using OPL.
