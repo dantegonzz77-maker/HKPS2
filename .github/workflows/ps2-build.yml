@@ -1,4 +1,3 @@
-
 name: PS2 build
 
 "on":
@@ -48,7 +47,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xorriso
 
-      - name: Compile PS2 ELF in PS2DEV container
+      - name: Compile game and diagnostic PS2 ELFs in PS2DEV container
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/work" \
@@ -59,9 +58,9 @@ jobs:
 
               apk add --no-cache make
 
-              export PS2DEV="${PS2DEV:-/usr/local/ps2dev}"
-              export PS2SDK="${PS2SDK:-$PS2DEV/ps2sdk}"
-              export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
+              export PS2DEV=/usr/local/ps2dev
+              export PS2SDK="$PS2DEV/ps2sdk"
+              export GSKIT="$PS2DEV/gsKit"
               export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
 
               test -f "$PS2SDK/samples/Makefile.pref"
@@ -69,33 +68,61 @@ jobs:
 
               make clean
               make -j2 all
+              cp build/HKPS2.ELF /tmp/HKPS2-GAME.ELF
+              cp build/HKPS2.map /tmp/HKPS2-GAME.map
+
+              make clean
+              make -j2 all EE_BIN=build/HKPS2-DIAG.ELF EE_OBJS=build/diagnostic.o
+
+              cp /tmp/HKPS2-GAME.ELF build/HKPS2.ELF
+              cp /tmp/HKPS2-GAME.map build/HKPS2.map
+              test -s build/HKPS2.ELF
+              test -s build/HKPS2-DIAG.ELF
               sh tools/ee_size_report.sh build/HKPS2.ELF | tee build/HKPS2-size.txt
             '
 
-      - name: Create OPL disc image
+      - name: Create and verify game and diagnostic disc images
         run: |
           test -f build/HKPS2.ELF
+          test -f build/HKPS2-DIAG.ELF
           sudo chown -R "$USER":"$USER" build
-          sh tools/make_iso.sh build/HKPS2.ELF
-          mkdir -p build/OPL_APPS/HKPS2
+
+          sh tools/make_iso.sh build/HKPS2.ELF build/HKPS2.iso
+          python3 tools/verify_iso.py build/HKPS2.iso build/HKPS2.ELF | tee build/ISO-VERIFY.txt
+
+          sh tools/make_iso.sh build/HKPS2-DIAG.ELF build/HKPS2-DIAG.iso
+          python3 tools/verify_iso.py build/HKPS2-DIAG.iso build/HKPS2-DIAG.ELF | tee build/DIAG-ISO-VERIFY.txt
+
+          mkdir -p build/OPL_APPS/HKPS2 build/OPL_APPS/HKPS2-DIAG
           cp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
           printf 'title=HKPS2 Prototype\nboot=HKPS2.ELF\n' > build/OPL_APPS/HKPS2/title.cfg
+          cp build/HKPS2-DIAG.ELF build/OPL_APPS/HKPS2-DIAG/HKPS2-DIAG.ELF
+          printf 'title=HKPS2 Startup Test\nboot=HKPS2-DIAG.ELF\n' > build/OPL_APPS/HKPS2-DIAG/title.cfg
+
           cmp build/HKPS2.ELF build/OPL_APPS/HKPS2/HKPS2.ELF
+          cmp build/HKPS2-DIAG.ELF build/OPL_APPS/HKPS2-DIAG/HKPS2-DIAG.ELF
           grep -Fxq 'title=HKPS2 Prototype' build/OPL_APPS/HKPS2/title.cfg
           grep -Fxq 'boot=HKPS2.ELF' build/OPL_APPS/HKPS2/title.cfg
-          python3 tools/verify_iso.py build/HKPS2.iso build/HKPS2.ELF | tee build/ISO-VERIFY.txt
-          (cd build && sha256sum HKPS2.ELF HKPS2.iso OPL_APPS/HKPS2/HKPS2.ELF OPL_APPS/HKPS2/title.cfg > SHA256SUMS.txt)
+          grep -Fxq 'title=HKPS2 Startup Test' build/OPL_APPS/HKPS2-DIAG/title.cfg
+          grep -Fxq 'boot=HKPS2-DIAG.ELF' build/OPL_APPS/HKPS2-DIAG/title.cfg
 
-      - name: Upload ELF, ISO and map
+          (cd build && sha256sum HKPS2.ELF HKPS2.iso HKPS2-DIAG.ELF HKPS2-DIAG.iso \
+            OPL_APPS/HKPS2/HKPS2.ELF OPL_APPS/HKPS2/title.cfg \
+            OPL_APPS/HKPS2-DIAG/HKPS2-DIAG.ELF OPL_APPS/HKPS2-DIAG/title.cfg > SHA256SUMS.txt)
+
+      - name: Upload game and diagnostic artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: HKPS2-test-build
+          name: HKPS2-diagnostic-test-build
           path: |
             build/HKPS2.ELF
             build/HKPS2.iso
+            build/HKPS2-DIAG.ELF
+            build/HKPS2-DIAG.iso
             build/HKPS2.map
             build/HKPS2-size.txt
             build/SHA256SUMS.txt
             build/ISO-VERIFY.txt
+            build/DIAG-ISO-VERIFY.txt
             build/OPL_APPS/
           if-no-files-found: error

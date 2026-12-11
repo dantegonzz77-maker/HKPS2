@@ -1,16 +1,29 @@
 #!/bin/sh
 set -eu
 
-ELF_PATH=${1:-build/HKPS2.ELF}
+if [ "$#" -ge 1 ] && [ -n "$1" ]; then
+  ELF_PATH=$1
+else
+  ELF_PATH=build/HKPS2.ELF
+fi
+if [ "$#" -ge 2 ] && [ -n "$2" ]; then
+  OUTPUT_PATH=$2
+else
+  OUTPUT_PATH=build/HKPS2.iso
+fi
+
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 BUILD_DIR="$ROOT/build"
 STAGE="$BUILD_DIR/iso-root"
-OUTPUT="$BUILD_DIR/HKPS2.iso"
 
 case "$ELF_PATH" in
   /*) ;;
   *) ELF_PATH="$ROOT/$ELF_PATH" ;;
+esac
+case "$OUTPUT_PATH" in
+  /*) OUTPUT="$OUTPUT_PATH" ;;
+  *) OUTPUT="$ROOT/$OUTPUT_PATH" ;;
 esac
 
 if [ ! -f "$ELF_PATH" ]; then
@@ -58,6 +71,7 @@ else
   exit 1
 fi
 
+mkdir -p "$BUILD_DIR"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 cp "$ELF_PATH" "$STAGE/HKPS_000.01"
@@ -72,4 +86,4 @@ esac
 
 echo "Created $OUTPUT"
 echo "Boot ELF validated as 32-bit little-endian MIPS ET_EXEC."
-echo "This ISO is still an untested homebrew prototype; verify it in PCSX2 and then on the target PS2/OPL setup."
+echo "This ISO is still an untested homebrew build; verify it on the target PS2/OPL setup."
