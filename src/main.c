@@ -123,8 +123,9 @@ int main(int argc, char *argv[])
         game_render(gs, &game);
 
         /* Match the gsKit one-shot example frame lifecycle. */
-        gsKit_sync_flip(gs);
+        /* Submit this frame to the GS before waiting for the display flip. */
         gsKit_queue_exec(gs);
+        gsKit_sync_flip(gs);
     }
 
     return 0;
