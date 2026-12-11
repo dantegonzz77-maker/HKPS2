@@ -1,30 +1,35 @@
-# Informe de verificación — paquete de desarrollo HKPS2
+# Informe de verificación — HKPS2
 
-Pruebas realizadas en Debian GNU/Linux 13 con GCC 14.2.0.
+## Pruebas automatizadas aprobadas
+- `make test`: PASS.
+- `make test-sanitize` con AddressSanitizer y UndefinedBehaviorSanitizer: PASS.
+- `make size-report`: PASS.
+- Compilación cruzada PS2DEV/gsKit: PASS en GitHub Actions.
+- Compilación PS2 con `-Wall -Wextra -Werror`: PASS.
+- Informe de secciones ELF: PASS.
+- Creación de ISO OPL y validación de cabecera ELF: PASS.
+- Subida del artefacto con ELF, ISO, mapa y reportes: PASS.
 
-## Aprobado
-
-- `make test` — PASS.
-- `make test-sanitize` con AddressSanitizer y UndefinedBehaviorSanitizer — PASS.
-- `make size-report` — PASS.
-- `sh -n tools/make_iso.sh tools/build_ps2_docker.sh tools/ee_size_report.sh` — PASS.
-- Verificación de sintaxis de `src/main.c` y `src/renderer.c` con encabezados temporales de prueba — PASS. No valida compatibilidad binaria ni enlace con PS2SDK real.
-- El creador ISO rechaza `/bin/true` por no ser un ELF PS2 — PASS.\n- CI run 21: host tests, sanitizers, size report, PS2 ELF build, ISO packaging and artifact upload — PASS.\n- Regression: Inverted Belfry Focus relic is reachable from its upper platform — added for next CI run.
-- La prueba de regresión de doble salto y recarga al aterrizar — PASS.
-
-Tamaños de estructuras con ABI anfitrión:
-
+## Tamaños de estructuras con ABI anfitrión
 - `GameState`: 180 bytes.
 - `GameEnemy`: 8 bytes.
 - `GameRoomDefinition`: 84 bytes.
 - Ocho definiciones de zona: 672 bytes.
 
-## No verificado / no generado
+## Tamaño estático medido en ELF PS2
+En el ELF producido por PS2DEV:
+- `.text`: 178,364 bytes.
+- `.data`: 6,136 bytes.
+- `.bss`: 27,488 bytes.
+- Total de secciones estáticas: 211,988 bytes (aprox. 207 KiB).
+- Segmento de carga: 212,320 bytes de memoria.
 
-- Compilación PS2SDK/gsKit: NO EJECUTADA. Este entorno no tiene PS2DEV/PS2SDK, gsKit ni Docker. Tampoco permite descargar el toolchain por falta de conectividad de red.
-- `HKPS2.ELF`: NO GENERADO.
-- `HKPS2.iso`: NO GENERADA.
-- Ejecución en PCSX2 o consola PS2/OPL: NO PROBADA.
-- Pico real de RAM EE: NO MEDIDO.
+Esto no incluye el pico de heap/stack, buffers de gsKit/DMA, memoria IOP ni VRAM. No equivale a una medición completa de RAM durante la ejecución.
 
-Las pruebas confirman la lógica portable y parte de la sintaxis C. No demuestran que el renderer enlace contra una versión real del SDK ni que el juego arranque en PS2.
+## Pendiente
+- Arranque y prueba de juego en PCSX2.
+- Arranque en PS2 física con OPL.
+- Prueba real de mando, modos de video, estabilidad y rendimiento.
+- Perfil de memoria EE/GS/IOP durante la ejecución.
+
+Las compilaciones aprobadas confirman que el código compila, que pasan las pruebas de lógica y sanitización y que se generan ELF e ISO válidos estructuralmente. No demuestran todavía que el juego funcione correctamente en una consola real.
