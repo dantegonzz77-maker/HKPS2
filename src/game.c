@@ -163,6 +163,16 @@ void game_update(GameState *game, const GameInput *input)
     if (game->healing_cooldown > 0) game->healing_cooldown--;
 
     room = &game_rooms[game->room_index];
+
+    /*
+     * Resolve facing before starting a dash so a simultaneous direction +
+     * dash press uses the newly requested direction, not the previous one.
+     */
+    if (input->left && !input->right)
+        game->player_facing = -1;
+    else if (input->right && !input->left)
+        game->player_facing = 1;
+
     if (input->dash_pressed && game->dash_cooldown == 0) {
         game->dash_frames = DASH_LENGTH;
         game->dash_cooldown = DASH_COOLDOWN;
