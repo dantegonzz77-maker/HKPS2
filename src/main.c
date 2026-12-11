@@ -7,6 +7,7 @@
 
 #include <stdint.h>
 
+#include "ps2_startup.h"
 #include "game.h"
 #include "renderer.h"
 
@@ -75,17 +76,8 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
 
-    /* Initialize the PS2 RPC layer before using gsKit or IOP modules. */
-    SifInitRpc(0);
-
-    /*
-     * libpad depends on the SIO2 and PAD IOP modules. OPL does not
-     * guarantee that both are already resident, so load the ROM copies
-     * explicitly before calling padInit. Rendering remains independent
-     * of controller availability if either module cannot be loaded.
-     */
-    SifLoadModule("rom0:SIO2MAN", 0, NULL);
-    SifLoadModule("rom0:PADMAN", 0, NULL);
+    /* Start from the standard ROM IOP state left by a standalone launch. */
+    hkps2_prepare_iop();
 
     /* Initialize video first so a missing controller cannot prevent output. */
     gs = gsKit_init_global();
@@ -114,8 +106,12 @@ int main(int argc, char *argv[])
 
     game_init(&game);
 
-    if (padInit(0) == 1)
+    /* Load pad support after video is live; failure must not block rendering. */
+    if (SifLoadModule("rom0:SIO2MAN", 0, NULL) >= 0 &&
+        SifLoadModule("rom0:PADMAN", 0, NULL) >= 0 &&
+        padInit(0) == 1) {
         pad_ready = (padPortOpen(0, 0, pad_buffer) != 0);
+    }
 
     for (;;) {
         GameInput input = poll_game_input();
@@ -126,9 +122,9 @@ int main(int argc, char *argv[])
         game_update(&game, &input);
         game_render(gs, &game);
 
-        /* Submit queued GIF/DMA work before waiting for the display flip. */
-        gsKit_queue_exec(gs);
+        /* Match the gsKit one-shot example frame lifecycle. */
         gsKit_sync_flip(gs);
+        gsKit_queue_exec(gs);
     }
 
     return 0;

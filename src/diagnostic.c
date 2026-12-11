@@ -1,4 +1,5 @@
 #include <sifrpc.h>
+#include "ps2_startup.h"
 #include <gsKit.h>
 #include <dmaKit.h>
 
@@ -11,7 +12,7 @@ int main(int argc, char *argv[])
 
     /* Keep the same low-level graphics startup as the game, but do not
        initialize the game state, renderer, or controller. */
-    SifInitRpc(0);
+    hkps2_prepare_iop();
 
     gs = gsKit_init_global();
     if (gs == 0)
@@ -49,8 +50,8 @@ int main(int argc, char *argv[])
         gsKit_prim_sprite(gs, 424.0f, 96.0f, 568.0f, 352.0f, 1,
                           GS_SETREG_RGBAQ(75, 125, 225, 0x80, 0));
 
-        gsKit_queue_exec(gs);
         gsKit_sync_flip(gs);
+        gsKit_queue_exec(gs);
     }
 
     return 0;
