@@ -29,7 +29,8 @@
 - Pruebas host y sanitizadores: PASS.
 - Compilación PS2DEV con advertencias tratadas como errores: PASS.
 - Informe de secciones ELF: PASS.
-- ISO OPL: generada; se verificaron ISO9660, `SYSTEM.CNF`, `BOOT2` y que `BOOT.ELF` coincide byte a byte con el ELF independiente.\n- Carpeta directa OPL `OPL_APPS/HKPS2/`: generada, con ELF y `title.cfg`, y validada.
+- ISO OPL: generada; se verificaron ISO9660, `SYSTEM.CNF`, `BOOT2` y que `BOOT.ELF` coincide byte a byte con el ELF independiente.
+- Carpeta directa OPL `OPL_APPS/HKPS2/`: generada, con ELF y `title.cfg`, y validada.
 - El artefacto CI contiene ELF, ISO, mapa y reportes.
 
 ## Pendiente de hardware
