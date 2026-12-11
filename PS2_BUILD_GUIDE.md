@@ -1,6 +1,6 @@
 # Build guide: PS2 test build
 
-This repository currently contains an original metroidvania prototype for PS2, not a finished Hollow Knight conversion. The source is testable on a normal PC, but making a real PS2 ELF requires the PS2DEV toolchain and gsKit.
+This repository currently contains an original metroidvania prototype for PS2, not a finished Hollow Knight conversion. The source is testable on a normal PC. GitHub Actions currently builds the PS2 ELF and OPL ISO using the PS2DEV toolchain and gsKit container.
 
 ## Fast route with Docker
 
