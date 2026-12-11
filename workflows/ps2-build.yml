@@ -1,0 +1,55 @@
+name: PS2 build
+
+"on":
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run host gameplay tests
+        run: make test
+
+      - name: Install ISO authoring utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso
+
+      - name: Compile PS2 ELF in PS2DEV container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            ps2dev/ps2dev:latest \
+            bash -lc '
+              set -eu
+              export PS2DEV="${PS2DEV:-/usr/local/ps2dev}"
+              export PS2SDK="${PS2SDK:-$PS2DEV/ps2sdk}"
+              export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
+              export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+              test -f "$PS2SDK/samples/Makefile.pref"
+              test -f "$GSKIT/include/gsKit.h"
+              make clean
+              make -j2 all
+            '
+
+      - name: Create validated OPL disc image
+        run: ./tools/make_iso.sh build/HKPS2.ELF
+
+      - name: Upload ELF, ISO and map
+        uses: actions/upload-artifact@v4
+        with:
+          name: HKPS2-test-build
+          path: |
+            build/HKPS2.ELF
+            build/HKPS2.iso
+            build/HKPS2.map
+          if-no-files-found: error
