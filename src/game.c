@@ -41,7 +41,7 @@ const GameRoomDefinition game_rooms[GAME_ROOM_COUNT] = {
      390.0f, 306.0f, 542.0f, 215.0f, 0.0f, 0.0f, 0.0f, 0.0f, ROOM_THEME_GARDEN, 6u, 0u, 0u},
     /* 4: Inverted Belfry — unlocks Focus/healing */
     {{{136.0f, 300.0f, 112.0f}, {348.0f, 250.0f, 108.0f}, {500.0f, 322.0f, 78.0f}, {0.0f, 0.0f, 0.0f}},
-     285.0f, 90.0f, 548.0f, 432.0f, 0.0f, 0.0f, 520.0f, 365.0f, ROOM_THEME_TOWER, 7u, 0u, GAME_ABILITY_FOCUS},
+     285.0f, 90.0f, 548.0f, 432.0f, 0.0f, 0.0f, 520.0f, 280.0f, ROOM_THEME_TOWER, 7u, 0u, GAME_ABILITY_FOCUS},
     /* 5: Frostglass Gallery */
     {{{104.0f, 342.0f, 94.0f}, {264.0f, 286.0f, 100.0f}, {448.0f, 324.0f, 112.0f}, {0.0f, 0.0f, 0.0f}},
      370.0f, 270.0f, 560.0f, 198.0f, 0.0f, 0.0f, 0.0f, 0.0f, ROOM_THEME_FROST, 8u, 0u, 0u},
