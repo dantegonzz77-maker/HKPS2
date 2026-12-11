@@ -31,6 +31,8 @@ These values are **reservations/ceilings, not measured runtime usage**. The curr
 
 ## Current prototype footprint
 
+The PS2DEV CI artifact from build run 33 was inspected with the MIPS ELF tools. Its static ELF sections measured: `.text` 178,364 bytes, `.data` 6,136 bytes, `.bss` 27,488 bytes; combined static sections: 211,988 bytes (about 207 KiB). The load segment reports 212,320 bytes of memory. This is a useful static baseline, **not** total runtime usage: gsKit/DMA allocations, stack high-water, libc state and future buffers still need runtime profiling. The CI workflow now records the ELF size report and SHA-256 checksums in each build artifact.
+
 Host GCC measurement (`make size-report`):
 
 - `GameState`: 180 bytes.
